@@ -38,7 +38,7 @@ Também existem `dist:linux`, `dist:deb`, `dist:rpm`, `dist:arch`, `dist:appimag
 
 ## Nome, repositório e Discord
 
-O nome do app, o repositório do GitHub (de onde vêm as atualizações) e o ID do app do Discord ficam em [`brand.json`](brand.json). A presença no Discord só liga quando `discordClientId` tiver o ID de um aplicativo criado no [Discord Developer Portal](https://discord.com/developers/applications).
+O nome do app, o repositório do GitHub (de onde vêm as atualizações) e o ID do app do Discord ficam em [`brand.json`](brand.json). A presença no Discord usa o aplicativo "ByView" do [Discord Developer Portal](https://discord.com/developers/applications), cujo ID fica em `discordClientId`.
 
 ## Atualizações automáticas
 
