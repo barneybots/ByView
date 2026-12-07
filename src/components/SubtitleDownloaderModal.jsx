@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useTranslation, Trans } from "react-i18next";
 import { TrashIcon, SubtitlesIcon, SettingsIcon } from "./Icons";
 import { storage, STORAGE_KEYS, secureStorage } from "../utils/storage";
 import { SUBTITLE_LANGUAGES } from "../utils/subtitles";
@@ -11,6 +12,7 @@ export default function SubtitleDownloaderModal({
   onSubtitleDeleted,
   onOpenSettings,
 }) {
+  const { t } = useTranslation();
   const defaultLang = storage.get(STORAGE_KEYS.SUBTITLE_LANG) || "en";
   const [subdlApiKey, setSubdlApiKey] = useState(null); // null = not yet loaded
   const [wyzieApiKey, setWyzieApiKey] = useState(null); // null = not yet loaded
@@ -70,7 +72,7 @@ export default function SubtitleDownloaderModal({
           wyzieApiKey,
         });
         if (!res.ok) {
-          setSearchError(res.error || "Search failed");
+          setSearchError(res.error || t("subtitleModal.searchFailed"));
           setResults([]);
         } else setResults(res.results || []);
       } catch (e) {
@@ -80,7 +82,7 @@ export default function SubtitleDownloaderModal({
         setSearching(false);
       }
     },
-    [dl, subdlApiKey, wyzieApiKey],
+    [dl, subdlApiKey, wyzieApiKey, t],
   );
 
   useEffect(() => {
@@ -107,7 +109,7 @@ export default function SubtitleDownloaderModal({
           setSelectedSubs([]);
         }, 1500);
       } else {
-        setDlError(res.error || "No subtitles could be saved.");
+        setDlError(res.error || t("subtitleModal.noneSaved"));
       }
     } catch (e) {
       setDlError(e.message);
@@ -119,7 +121,14 @@ export default function SubtitleDownloaderModal({
   const handleDeleteSub = async (sp) => {
     if (
       !confirm(
-        `Delete subtitle "${(sp.lang || "?").toUpperCase()}"${sp.release ? ` (${sp.release})` : ""}?`,
+        sp.release
+          ? t("subtitleModal.confirmDeleteWithRelease", {
+              lang: (sp.lang || "?").toUpperCase(),
+              release: sp.release,
+            })
+          : t("subtitleModal.confirmDelete", {
+              lang: (sp.lang || "?").toUpperCase(),
+            }),
       )
     )
       return;
@@ -187,7 +196,7 @@ export default function SubtitleDownloaderModal({
               }}
             >
               <SubtitlesIcon size={14} />
-              Subtitles: {dl.name}
+              {t("subtitleModal.title", { name: dl.name })}
             </span>
             <button className="icon-btn" onClick={onClose}>
               ✕
@@ -214,7 +223,7 @@ export default function SubtitleDownloaderModal({
                   marginBottom: 8,
                 }}
               >
-                Downloaded subtitles
+                {t("subtitleModal.downloaded")}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                 {existingSubs.map((sp) => (
@@ -298,7 +307,7 @@ export default function SubtitleDownloaderModal({
                       className="icon-btn"
                       disabled={deletingPath === sp.path}
                       onClick={() => handleDeleteSub(sp)}
-                      title="Delete this subtitle file"
+                      title={t("subtitleModal.deleteFile")}
                       style={{
                         flexShrink: 0,
                         opacity: deletingPath === sp.path ? 0.4 : 1,
@@ -325,7 +334,7 @@ export default function SubtitleDownloaderModal({
             }}
           >
             <span style={{ fontSize: 12, color: "var(--text3)" }}>
-              Download more:
+              {t("subtitleModal.downloadMore")}
             </span>
             <select
               value={langFilter}
@@ -343,7 +352,7 @@ export default function SubtitleDownloaderModal({
                 cursor: "pointer",
               }}
             >
-              <option value="">All languages</option>
+              <option value="">{t("subtitleModal.allLanguages")}</option>
               {SUBTITLE_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
                   {l.label}
@@ -356,7 +365,7 @@ export default function SubtitleDownloaderModal({
               onClick={() => doSearch(langFilter)}
               disabled={searching}
             >
-              {searching ? "…" : "⟳ Refresh"}
+              {searching ? "…" : t("subtitleModal.refresh")}
             </button>
             {selectedSubs.length > 0 && (
               <span
@@ -366,7 +375,7 @@ export default function SubtitleDownloaderModal({
                   marginLeft: "auto",
                 }}
               >
-                {selectedSubs.length} selected
+                {t("subtitleModal.selected", { n: selectedSubs.length })}
               </span>
             )}
           </div>
@@ -389,11 +398,14 @@ export default function SubtitleDownloaderModal({
                 }}
               >
                 <span>
-                  <span style={{ color: "var(--red)", fontWeight: 600 }}>
-                    No subtitle API key set.
-                  </span>{" "}
-                  Add/Generate a Wyzie or SubDL key in Settings to search and
-                  download subtitles.
+                  <Trans
+                    i18nKey="subtitleModal.noApiKey"
+                    components={{
+                      red: (
+                        <span style={{ color: "var(--red)", fontWeight: 600 }} />
+                      ),
+                    }}
+                  />
                 </span>
                 {onOpenSettings && (
                   <button
@@ -408,7 +420,7 @@ export default function SubtitleDownloaderModal({
                       onOpenSettings("subtitles");
                     }}
                   >
-                    <SettingsIcon /> Open Settings → Subtitles
+                    <SettingsIcon /> {t("subtitleModal.openSettings")}
                   </button>
                 )}
               </div>
@@ -429,7 +441,7 @@ export default function SubtitleDownloaderModal({
                   className="spinner"
                   style={{ width: 16, height: 16, borderWidth: 2 }}
                 />{" "}
-                Searching…
+                {t("subtitleModal.searching")}
               </div>
             )}
             {searchError && !searching && (
@@ -452,7 +464,7 @@ export default function SubtitleDownloaderModal({
                   textAlign: "center",
                 }}
               >
-                No subtitles found for this language
+                {t("subtitleModal.noneFound")}
               </div>
             )}
             {!searching &&
@@ -579,13 +591,13 @@ export default function SubtitleDownloaderModal({
                               fontStyle: "italic",
                             }}
                           >
-                            already downloaded
+                            {t("subtitleModal.alreadyDownloaded")}
                           </span>
                         )}
                         {r.hearing_impaired && (
                           <span
                             style={{ fontSize: 10, color: "var(--text3)" }}
-                            title="HI"
+                            title={t("subtitleModal.hearingImpaired")}
                           >
                             ♿
                           </span>
@@ -593,7 +605,7 @@ export default function SubtitleDownloaderModal({
                         {r.ai_translated && (
                           <span
                             style={{ fontSize: 10, color: "var(--text3)" }}
-                            title="AI"
+                            title={t("subtitleModal.aiTranslated")}
                           >
                             🤖
                           </span>
@@ -610,11 +622,15 @@ export default function SubtitleDownloaderModal({
                       >
                         {r.release ||
                           r.file_name ||
-                          `${r.language?.toUpperCase()} subtitle`}
+                          t("subtitleModal.langSubtitle", {
+                            lang: r.language?.toUpperCase(),
+                          })}
                       </div>
                       <div style={{ fontSize: 11, color: "var(--text3)" }}>
-                        {r.uploader} ·{" "}
-                        {(r.download_count || 0).toLocaleString()} downloads
+                        {t("subtitleModal.uploaderDownloads", {
+                          uploader: r.uploader,
+                          downloads: (r.download_count || 0).toLocaleString(),
+                        })}
                       </div>
                     </div>
                   </div>
@@ -635,7 +651,7 @@ export default function SubtitleDownloaderModal({
           >
             {done ? (
               <span style={{ fontSize: 13, color: "#48c774", fontWeight: 600 }}>
-                ✓ Subtitles downloaded!
+                {t("subtitleModal.savedOk")}
               </span>
             ) : (
               <>
@@ -650,14 +666,16 @@ export default function SubtitleDownloaderModal({
                   }}
                 >
                   {downloading
-                    ? "Downloading…"
+                    ? t("subtitleModal.downloading")
                     : selectedSubs.length > 0
-                      ? `↓ Download (${selectedSubs.length})`
-                      : "Select subtitles above"}
+                      ? t("subtitleModal.downloadCount", {
+                          n: selectedSubs.length,
+                        })
+                      : t("subtitleModal.selectAbove")}
                 </button>
                 {!dl.filePath && (
                   <span style={{ fontSize: 12, color: "var(--red)" }}>
-                    No file path, needs completed download
+                    {t("subtitleModal.noFilePath")}
                   </span>
                 )}
                 {dlError && (
@@ -669,7 +687,7 @@ export default function SubtitleDownloaderModal({
             )}
             <div style={{ flex: 1 }} />
             <button className="btn btn-ghost" onClick={onClose}>
-              Close
+              {t("subtitleModal.close")}
             </button>
           </div>
         </div>

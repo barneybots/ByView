@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation, Trans } from "react-i18next";
 
 // ── Image component that proxies through Electron main process ────────────────
 // Fixes Codeberg (and other external) images being blocked by Electron's CSP.
@@ -439,6 +440,7 @@ export default function UpdateModal({
   activeDownloads = 0,
   onClose,
 }) {
+  const { t } = useTranslation();
   const { latest, current, url, changelog, assets, sourceLabel } = updateInfo;
 
   const [phase, setPhase] = useState("idle"); // idle | downloading | installing | done | error
@@ -479,7 +481,7 @@ export default function UpdateModal({
     cancelRef.current = false;
     setPhase("downloading");
     setProgress(0);
-    setProgressLabel("Preparing…");
+    setProgressLabel(t("update.preparing"));
 
     try {
       const result = await window.electron.downloadAndInstallUpdate({
@@ -487,13 +489,13 @@ export default function UpdateModal({
         format,
       });
       if (cancelRef.current) return;
-      if (!result.ok) throw new Error(result.error || "Update failed");
+      if (!result.ok) throw new Error(result.error || t("update.failed"));
       setPhase("installing");
-      setProgressLabel("Launching installer…");
+      setProgressLabel(t("update.launching"));
     } catch (e) {
       if (cancelRef.current) return;
       setPhase("error");
-      setErrorMsg(e.message || "Update failed");
+      setErrorMsg(e.message || t("update.failed"));
     }
   };
 
@@ -508,11 +510,11 @@ export default function UpdateModal({
   const formatLabel =
     {
       appimage: "AppImage",
-      deb: ".deb package",
-      pacman: ".pacman (Arch)",
-      exe: "Windows installer",
-      dmg: "macOS installer (Universal)",
-    }[format] || "installer";
+      deb: t("update.formats.deb"),
+      pacman: t("update.formats.pacman"),
+      exe: t("update.formats.exe"),
+      dmg: t("update.formats.dmg"),
+    }[format] || t("update.formats.fallback");
 
   const busy = phase === "downloading" || phase === "installing";
 
@@ -581,7 +583,7 @@ export default function UpdateModal({
                     letterSpacing: "-0.02em",
                   }}
                 >
-                  UPDATE AVAILABLE
+                  {t("update.title").toUpperCase()}
                 </span>
               </div>
               <div
@@ -614,11 +616,11 @@ export default function UpdateModal({
                     textDecoration: "none",
                     cursor: "pointer",
                   }}
-                  title={`View on ${sourceLabel || "GitHub"}`}
+                  title={t("update.viewOn", { source: sourceLabel || "GitHub" })}
                 >
                   v{latest} ↗
                 </a>
-                is ready to install
+                {t("update.readyToInstall")}
                 {format && (
                   <span
                     style={{
@@ -673,7 +675,7 @@ export default function UpdateModal({
                   marginBottom: 12,
                 }}
               >
-                What's New
+                {t("update.whatsNew")}
               </div>
               <div>{renderChangelog(changelog)}</div>
             </>
@@ -685,7 +687,7 @@ export default function UpdateModal({
                 fontStyle: "italic",
               }}
             >
-              No changelog available.
+              {t("update.noChangelog")}
             </div>
           )}
         </div>
@@ -710,8 +712,7 @@ export default function UpdateModal({
                 gap: 6,
               }}
             >
-              ⚠ {activeDownloads} download{activeDownloads > 1 ? "s" : ""}{" "}
-              running, finish or cancel them before updating.
+              ⚠ {t("update.downloadsRunning", { count: activeDownloads })}
             </div>
           )}
 
@@ -720,18 +721,22 @@ export default function UpdateModal({
             <div
               style={{ fontSize: 12, color: "var(--text3)", marginBottom: 12 }}
             >
-              Could not detect install format. Use the{" "}
-              <a
-                href={url}
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.electron?.openExternal(url);
+              <Trans
+                i18nKey="update.noFormat"
+                values={{ source: sourceLabel || "GitHub" }}
+                components={{
+                  link: (
+                    <a
+                      href={url}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.electron?.openExternal(url);
+                      }}
+                      style={{ color: "var(--red)", cursor: "pointer" }}
+                    />
+                  ),
                 }}
-                style={{ color: "var(--red)", cursor: "pointer" }}
-              >
-                {sourceLabel || "GitHub"} releases page
-              </a>{" "}
-              to download manually.
+              />
             </div>
           )}
 
@@ -750,8 +755,8 @@ export default function UpdateModal({
                 <span>
                   {progressLabel ||
                     (phase === "downloading"
-                      ? "Downloading update…"
-                      : "Installing…")}
+                      ? t("update.downloading")
+                      : t("update.installing"))}
                 </span>
                 {phase === "downloading" && (
                   <span>{Math.round(progress)}%</span>
@@ -801,7 +806,7 @@ export default function UpdateModal({
                     cursor: "pointer",
                   }}
                 >
-                  Download manually ↗
+                  {t("update.downloadManually")}
                 </a>
               </span>
             </div>
@@ -810,14 +815,14 @@ export default function UpdateModal({
           {/* Done */}
           {phase === "done" && (
             <div style={{ fontSize: 13, color: "#48c774", marginBottom: 12 }}>
-              ✓ Update downloaded, installer is running
+              ✓ {t("update.done")}
             </div>
           )}
 
           {/* Buttons */}
           <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
             <button className="btn btn-ghost" onClick={handleCancel}>
-              {phase === "downloading" ? "Cancel" : "Close"}
+              {phase === "downloading" ? t("update.cancel") : t("update.close")}
             </button>
             {phase === "idle" && (
               <>
@@ -858,7 +863,7 @@ export default function UpdateModal({
                     cursor: canInstall ? "pointer" : "not-allowed",
                   }}
                 >
-                  Install Update
+                  {t("update.install")}
                 </button>
               </>
             )}

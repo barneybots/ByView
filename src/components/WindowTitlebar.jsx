@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
+import byviewIcon from "../assets/art/icon-3d.webp";
+import { useTranslation } from "react-i18next";
 
 // Only rendered on Windows (platform === 'win32')
 // Provides minimize / maximize / close buttons and a draggable title area.
 export default function WindowTitlebar() {
+  const { t } = useTranslation();
   const [maximized, setMaximized] = useState(false);
 
   // Defined outside useEffect so toggleMaximize can also call it.
@@ -69,7 +72,7 @@ export default function WindowTitlebar() {
           textOverflow: "ellipsis",
         }}
       >
-        <img src="./logo.svg" alt="" width="14" height="14" />
+        <img src={byviewIcon} alt="" width="16" height="16" />
         ByView
       </div>
 
@@ -85,7 +88,7 @@ export default function WindowTitlebar() {
         <TitlebarBtn
           onClick={minimize}
           hoverBg="color-mix(in srgb, var(--text) 10%, transparent)"
-          title="Minimize"
+          title={t("titlebar.minimize")}
         >
           <svg width="10" height="1" viewBox="0 0 10 1" fill="none">
             <rect width="10" height="1" fill="currentColor" />
@@ -96,7 +99,7 @@ export default function WindowTitlebar() {
         <TitlebarBtn
           onClick={toggleMaximize}
           hoverBg="color-mix(in srgb, var(--text) 10%, transparent)"
-          title={maximized ? "Restore" : "Maximize"}
+          title={maximized ? t("titlebar.restore") : t("titlebar.maximize")}
         >
           {maximized ? (
             // Restore icon (two overlapping squares)
@@ -144,7 +147,7 @@ export default function WindowTitlebar() {
         <TitlebarBtn
           onClick={close}
           hoverBg="#e81123"
-          title="Close"
+          title={t("titlebar.close")}
         >
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
             <line

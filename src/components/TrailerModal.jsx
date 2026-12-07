@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { CloseIcon, ExternalLinkIcon } from "./Icons";
 import { storage } from "../utils/storage";
 
@@ -60,9 +61,10 @@ const SETUP_JS = `
 `;
 
 export default function TrailerModal({ trailerKey, title, onClose }) {
+  const { t } = useTranslation();
   const webviewRef = useRef(null);
   const [currentSrc, setCurrentSrc] = useState(null);
-  const [statusMsg, setStatusMsg] = useState("Loading trailer…");
+  const [statusMsg, setStatusMsg] = useState(t("trailer.loading"));
   const [failed, setFailed] = useState(false);
   const instanceIndexRef = useRef(-1);
 
@@ -76,16 +78,16 @@ export default function TrailerModal({ trailerKey, title, onClose }) {
     const idx = instanceIndexRef.current;
     if (idx >= list.length) {
       setFailed(true);
-      setStatusMsg(
-        "All Invidious instances failed. Try setting a custom instance in Settings.",
-      );
+      setStatusMsg(t("trailer.allFailed"));
       return;
     }
     const instance = list[idx];
     const label = instance.replace(/^https?:\/\//, "");
-    setStatusMsg(idx === 0 ? "Loading trailer…" : `Trying ${label}…`);
+    setStatusMsg(
+      idx === 0 ? t("trailer.loading") : t("trailer.trying", { label }),
+    );
     setCurrentSrc(`${instance}/embed/${trailerKey}?autoplay=1&listen=0`);
-  }, [trailerKey]);
+  }, [trailerKey, t]);
 
   useEffect(() => {
     instanceIndexRef.current = -1;
@@ -163,21 +165,21 @@ export default function TrailerModal({ trailerKey, title, onClose }) {
       <div className="trailer-modal" onClick={(e) => e.stopPropagation()}>
         <div className="trailer-modal-header">
           <span className="trailer-modal-title">
-            🎬 {title} — Official Trailer
+            {t("trailer.officialTrailer", { title })}
           </span>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <button
               onClick={openInBrowser}
-              title="Open in browser"
+              title={t("trailer.openInBrowserTitle")}
               className="trailer-openbrowser-btn"
             >
               <ExternalLinkIcon size={13} />
-              Open in Browser
+              {t("trailer.openInBrowser")}
             </button>
             <button
               className="trailer-close-btn"
               onClick={onClose}
-              title="Close"
+              title={t("common.close")}
             >
               <CloseIcon />
             </button>

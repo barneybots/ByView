@@ -429,6 +429,8 @@
     "reload": "Reload App"
   },
   "setup": {
+    "welcome": "Welcome to {{app}}",
+    "tagline": "Movies, series and anime in one place, with your own look.",
     "intro": "Enter your <strong>free</strong> TMDB <strong>Read Access Token</strong> to get started.<br/>Go to <settingsLink>themoviedb.org → Settings → API</settingsLink> and copy the <em>API Read Access Token</em> (the long JWT, not the shorter API Key below).<br/><guideLink>Step-by-step guide on how to get that Token</guideLink>",
     "tokenPlaceholder": "Paste your TMDB Read Access Token (eyJ...)...",
     "checking": "Checking…",
@@ -493,7 +495,7 @@
   },
   "app": {
     "unknownSeries": "Unknown series",
-    "loading": "Laden…",
+    "loading": "Loading…",
     "dismiss": "Dismiss",
     "notify": {
       "newEpisodeSingle": "{{name}} has a new episode.",
@@ -775,7 +777,8 @@
     "moreInfo": "More Info",
     "spotlight": "Spotlight {{n}}",
     "scrollLeft": "Scroll left",
-    "scrollRight": "Scroll right"
+    "scrollRight": "Scroll right",
+    "top10": "Top 10"
   },
   "mediaCard": {
     "noImage": "No Image",

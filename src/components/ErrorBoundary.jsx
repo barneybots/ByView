@@ -1,5 +1,6 @@
 import { Component } from "react";
 import i18n from "../i18n";
+import mascotError from "../assets/art/mascote-erro.webp";
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -37,21 +38,14 @@ export default class ErrorBoundary extends Component {
         }}
       >
         {/* Icon */}
-        <div
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: "50%",
-            background: "color-mix(in srgb, var(--danger) 12%, transparent)",
-            border: "1px solid color-mix(in srgb, var(--danger) 30%, transparent)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 28,
-          }}
-        >
-          ⚠
-        </div>
+        <img
+          className="by-mascot-error"
+          src={mascotError}
+          alt=""
+          width="150"
+          height="150"
+          draggable="false"
+        />
 
         <div
           style={{

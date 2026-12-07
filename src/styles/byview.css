@@ -39,36 +39,106 @@ body {
     outline-offset: 2px;
 }
 
-/* ── Main area: soft violet glow behind the content ───────────────────────── */
-.main {
+/* ── Living background: slow violet aurora + film grain behind everything ── */
+body {
+    background: var(--bg);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -18vmax;
+    z-index: -1;
+    pointer-events: none;
     background:
         radial-gradient(
-            1100px 560px at 90% -12%,
-            color-mix(in srgb, var(--red) 11%, transparent),
+            38vmax 28vmax at 80% 10%,
+            color-mix(in srgb, var(--red) 24%, transparent),
             transparent 70%
         ),
         radial-gradient(
-            700px 420px at -8% 108%,
-            color-mix(in srgb, var(--red) 6%, transparent),
+            32vmax 26vmax at 10% 90%,
+            color-mix(in srgb, #ec4899 11%, transparent),
             transparent 70%
         ),
-        var(--bg);
+        radial-gradient(
+            30vmax 22vmax at 48% 58%,
+            color-mix(in srgb, #4f46e5 10%, transparent),
+            transparent 70%
+        );
+    animation: byAurora 40s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes byAurora {
+    0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translate3d(-4vmax, 3vmax, 0) rotate(7deg) scale(1.08);
+    }
+    100% {
+        transform: translate3d(3vmax, -2vmax, 0) rotate(-5deg) scale(1.03);
+    }
+}
+
+.main {
+    background: transparent;
     transition: margin-left 0.22s ease;
 }
 
-/* ── Sidebar (wide) ───────────────────────────────────────────────────────── */
+/* Pages slide in when you switch between them (no fill mode on purpose:
+   a lingering transform would trap position:fixed modals inside the page) */
+.main > .fade-in {
+    animation: byPageIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes byPageIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.995);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ── Sidebar (wide): a floating glass panel ───────────────────────────────── */
+:root {
+    --sidebar: 266px;
+}
+
 .sidebar {
-    width: var(--sidebar);
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+    width: calc(var(--sidebar) - 22px);
     align-items: stretch;
     padding: 14px 12px 12px;
     gap: 2px;
+    border-radius: 20px;
     background: linear-gradient(
         180deg,
-        color-mix(in srgb, var(--surface) 88%, var(--red) 12%) 0%,
-        var(--surface) 34%,
-        var(--surface) 100%
+        color-mix(in srgb, var(--surface) 66%, color-mix(in srgb, var(--red) 30%, transparent)) 0%,
+        color-mix(in srgb, var(--surface) 72%, transparent) 30%,
+        color-mix(in srgb, var(--surface) 80%, transparent) 100%
     );
-    border-right: 1px solid var(--border);
+    border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+    box-shadow:
+        0 24px 60px -24px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+    backdrop-filter: blur(22px) saturate(150%);
     transition: width 0.22s ease;
     overflow: visible;
 }
@@ -110,6 +180,7 @@ body {
     filter: drop-shadow(
         0 4px 20px color-mix(in srgb, var(--red) 85%, transparent)
     );
+    animation: byWiggle 0.7s ease;
 }
 
 .sidebar-wordmark {
@@ -445,7 +516,7 @@ body {
 
 /* ── Sidebar (collapsed rail; also forced on narrow windows) ──────────────── */
 html[data-sidebar="collapsed"] {
-    --sidebar: 76px;
+    --sidebar: 92px;
 }
 
 html[data-sidebar="collapsed"] .sidebar {
@@ -670,8 +741,11 @@ html[data-sidebar="collapsed"] .saved-thumb-img {
 }
 
 .hero-bg {
+    inset: -24px;
     background-position: center 22%;
     transform-origin: 70% 30%;
+    translate: calc(var(--px, 0) * -22px) calc(var(--py, 0) * -14px);
+    transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
     animation:
         byHeroFade 0.9s ease both,
         byKenBurns 16s ease-out both;
@@ -706,7 +780,26 @@ html[data-sidebar="collapsed"] .saved-thumb-img {
 .hero-content {
     padding: 0 48px 64px;
     max-width: 660px;
-    animation: byFadeUp 0.6s 0.1s ease both;
+    translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px);
+    transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* each line of the spotlight arrives a beat after the previous one */
+.hero-content > * {
+    animation: byFadeUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.hero-content > :nth-child(2) {
+    animation-delay: 0.08s;
+}
+.hero-content > :nth-child(3) {
+    animation-delay: 0.16s;
+}
+.hero-content > :nth-child(4) {
+    animation-delay: 0.24s;
+}
+.hero-content > :nth-child(5) {
+    animation-delay: 0.32s;
 }
 
 .hero-type,
@@ -772,9 +865,36 @@ html[data-sidebar="collapsed"] .saved-thumb-img {
 
 .hero-dot--active,
 .hero-dot--active:hover {
-    width: 28px;
-    background: var(--red2);
+    position: relative;
+    overflow: hidden;
+    width: 40px;
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+/* the active dot fills up while the slide is on screen (9 s, as in HomePage);
+   hovering the spotlight pauses the rotation, so the bar just stays lit */
+.hero-dot--active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--red), var(--red2));
     box-shadow: 0 0 12px var(--red);
+    transform-origin: left center;
+    animation: byDotFill 9s linear both;
+}
+
+.hero:hover .hero-dot--active::after {
+    animation: none;
+}
+
+@keyframes byDotFill {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
 }
 
 @keyframes byHeroFade {
@@ -860,6 +980,7 @@ html[data-sidebar="collapsed"] .saved-thumb-img {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
     padding: 10px 4px 16px;
     margin: 0 -4px;
     scrollbar-width: none;
@@ -907,8 +1028,42 @@ body.compact-mode .shelf-track > .card {
         border-color 0.28s ease;
 }
 
+.card:hover,
+.card.by-tilting {
+    transform: perspective(900px) rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg)) translateY(-6px) scale(1.02);
+}
+
+.card.by-tilting {
+    transition:
+        transform 0.12s ease-out,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+/* glare that follows the pointer (position comes from utils/byviewMotion.js) */
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.04) 32%,
+        transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.card:hover::after {
+    opacity: 1;
+}
+
 .card:hover {
-    transform: translateY(-5px);
     border-color: color-mix(in srgb, var(--red) 60%, transparent);
     box-shadow:
         0 16px 32px -14px color-mix(in srgb, var(--red) 60%, transparent),
@@ -1149,4 +1304,635 @@ body.compact-mode .shelf-track > .card {
 
 .sidebar-collapse[hidden] {
     display: none;
+}
+
+/* ══ ByView 3D layer ══════════════════════════════════════════════════════════
+   3D art lives in src/assets/art (the eqp mascot and cinema props, rendered
+   with the Codex CLI). Everything that moves here stops with "reduce
+   animations" (body.no-anim) or the OS reduced-motion setting. */
+
+/* ── Shelf headers with a 3D icon and an optional badge ───────────────────── */
+.shelf--icon .section-title::before {
+    display: none;
+}
+
+.shelf-icon {
+    width: 36px;
+    height: 36px;
+    margin: -8px 0;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(
+        0 6px 12px color-mix(in srgb, var(--red) 45%, transparent)
+    );
+    transform-origin: 50% 85%;
+    animation: byBob 5s ease-in-out infinite;
+    user-select: none;
+}
+
+.shelf:nth-of-type(2n) .shelf-icon {
+    animation-delay: -2.5s;
+}
+
+.shelf-head:hover .shelf-icon {
+    animation: byWiggle 0.7s ease;
+}
+
+.shelf-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--red), #ec4899);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px -6px color-mix(in srgb, #ec4899 80%, transparent);
+}
+
+/* ── Top 10 row: big outlined numbers behind each poster ──────────────────── */
+.shelf--ranked .shelf-track {
+    gap: 6px;
+    padding-left: 22px;
+    scroll-padding-left: 22px;
+}
+
+.shelf-rank {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: flex-start;
+    scroll-snap-align: start;
+}
+
+.shelf-rank > .card {
+    flex: 0 0 158px;
+    width: 158px;
+    margin-left: -12px;
+}
+
+body.compact-mode .shelf-rank > .card {
+    flex-basis: 120px;
+    width: 120px;
+}
+
+.shelf-rank-num {
+    position: relative;
+    z-index: 0;
+    margin-top: 58px;
+    font-family: var(--font-display);
+    font-size: 168px;
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    color: transparent;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--red) 70%, transparent) 0%,
+        color-mix(in srgb, var(--red) 8%, transparent) 90%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 2px color-mix(in srgb, var(--red2) 75%, transparent);
+    user-select: none;
+    transition:
+        -webkit-text-stroke-color 0.3s ease,
+        filter 0.3s ease;
+}
+
+.shelf-rank:hover .shelf-rank-num {
+    -webkit-text-stroke-color: var(--red2);
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--red) 80%, transparent));
+}
+
+/* ── Cards arrive one after another ───────────────────────────────────────── */
+.shelf-track > .card,
+.shelf-rank,
+.cards-grid > .card {
+    animation: byCardIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.shelf-track > :nth-child(2),
+.cards-grid > :nth-child(2) {
+    animation-delay: 0.04s;
+}
+.shelf-track > :nth-child(3),
+.cards-grid > :nth-child(3) {
+    animation-delay: 0.08s;
+}
+.shelf-track > :nth-child(4),
+.cards-grid > :nth-child(4) {
+    animation-delay: 0.12s;
+}
+.shelf-track > :nth-child(5),
+.cards-grid > :nth-child(5) {
+    animation-delay: 0.16s;
+}
+.shelf-track > :nth-child(6),
+.cards-grid > :nth-child(6) {
+    animation-delay: 0.2s;
+}
+.shelf-track > :nth-child(7),
+.cards-grid > :nth-child(7) {
+    animation-delay: 0.24s;
+}
+.shelf-track > :nth-child(8),
+.cards-grid > :nth-child(8) {
+    animation-delay: 0.28s;
+}
+.shelf-track > :nth-child(n + 9),
+.cards-grid > :nth-child(n + 9) {
+    animation-delay: 0.32s;
+}
+
+@keyframes byCardIn {
+    from {
+        opacity: 0;
+        translate: 28px 0;
+    }
+}
+
+/* ── Detail page poster tilts too ─────────────────────────────────────────── */
+.detail-poster {
+    transform: perspective(900px) rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg));
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.detail-poster.by-tilting {
+    transition: transform 0.12s ease-out;
+}
+
+.detail-bg {
+    translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
+    transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ── Primary buttons: a light sweep on hover ──────────────────────────────── */
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.3) 50%,
+        transparent 70%
+    );
+    translate: -120% 0;
+}
+
+.btn-primary:hover::after {
+    translate: 120% 0;
+    transition: translate 0.75s ease;
+}
+
+/* ── Mascot in the spotlight, watching with 3D glasses ────────────────────── */
+.hero::after {
+    content: "";
+    position: absolute;
+    right: 40px;
+    bottom: 92px;
+    z-index: 2;
+    width: 128px;
+    height: 136px;
+    background: url("../assets/art/mascote-oculos3d.webp") center / contain
+        no-repeat;
+    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
+    translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 8px);
+    transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation:
+        byPeek 0.9s 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) backwards,
+        byFloat 5s 1.3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+    .hero::after {
+        display: none;
+    }
+}
+
+/* ── Empty states get the mascot ──────────────────────────────────────────── */
+.empty-state > svg {
+    display: none;
+}
+
+.empty-state::before,
+.search-empty::before,
+.sidebar-empty::before {
+    content: "";
+    display: block;
+    flex-shrink: 0;
+    background: url("../assets/art/mascote-dormindo.webp") center / contain
+        no-repeat;
+    filter: drop-shadow(
+        0 18px 28px color-mix(in srgb, var(--red) 35%, transparent)
+    );
+    animation: byFloat 5s ease-in-out infinite;
+}
+
+.empty-state::before {
+    width: 180px;
+    height: 170px;
+}
+
+.dl-page .empty-state::before {
+    background-image: url("../assets/art/mascote-baixando.webp");
+}
+
+.search-empty::before {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 14px;
+    background-image: url("../assets/art/mascote-lupa.webp");
+}
+
+.sidebar-empty {
+    text-align: center;
+}
+
+.sidebar-empty::before {
+    width: 72px;
+    height: 60px;
+    margin: 2px auto 6px;
+    filter: none;
+}
+
+/* Library header: the mascot with the remote */
+.library-header {
+    position: relative;
+}
+
+.library-header::after {
+    content: "";
+    position: absolute;
+    right: 48px;
+    top: 22px;
+    width: 104px;
+    height: 112px;
+    background: url("../assets/art/mascote-controle.webp") center / contain
+        no-repeat;
+    filter: drop-shadow(
+        0 14px 24px color-mix(in srgb, var(--red) 40%, transparent)
+    );
+    animation: byFloat 5.5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.by-mascot-error {
+    width: 150px;
+    height: auto;
+    filter: drop-shadow(
+        0 18px 30px color-mix(in srgb, var(--danger) 30%, transparent)
+    );
+    animation: byFloat 4.5s ease-in-out infinite;
+}
+
+/* ── Loading: the 3D icon pulsing inside a ring ───────────────────────────── */
+.loader {
+    position: relative;
+    min-height: 220px;
+}
+
+.loader .spinner {
+    width: 78px;
+    height: 78px;
+    border-width: 3px;
+    border-color: color-mix(in srgb, var(--red) 16%, transparent);
+    border-top-color: var(--red2);
+    animation-duration: 0.9s;
+}
+
+.loader::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    background: url("../assets/art/icon-3d.webp") center / contain no-repeat;
+    animation: byPulse 1.4s ease-in-out infinite;
+}
+
+/* ── Welcome / token screen: mascot with popcorn and floating props ───────── */
+.apikey-modal.setup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
+    align-items: center;
+    gap: clamp(24px, 5vw, 80px);
+    padding: 40px clamp(24px, 6vw, 110px);
+    background:
+        radial-gradient(
+            60vw 60vh at 28% 50%,
+            color-mix(in srgb, var(--red) 22%, transparent),
+            transparent 70%
+        ),
+        color-mix(in srgb, var(--bg) 72%, transparent);
+    overflow: auto;
+}
+
+.setup-stage {
+    position: relative;
+    width: min(100%, 72vh, 620px);
+    aspect-ratio: 1;
+    justify-self: center;
+}
+
+.setup-mascot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 56%;
+    translate: -50% -52%;
+    z-index: 2;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5));
+    animation:
+        byPop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) backwards,
+        byFloat 5s 0.9s ease-in-out infinite;
+    user-select: none;
+}
+
+.setup-floor {
+    position: absolute;
+    left: 50%;
+    bottom: 13%;
+    width: 42%;
+    height: 7%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--red) 55%, transparent),
+        transparent
+    );
+    animation: byShadow 5s 0.9s ease-in-out infinite;
+}
+
+.setup-orbit {
+    position: absolute;
+    inset: 12% 4%;
+    border-radius: 50%;
+    border: 1.5px dashed color-mix(in srgb, var(--red2) 35%, transparent);
+    transform: rotateX(72deg);
+    animation: byOrbit 40s linear infinite;
+}
+
+.setup-prop {
+    position: absolute;
+    z-index: 1;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
+    animation:
+        byPop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) backwards,
+        byDrift 7s ease-in-out infinite;
+    user-select: none;
+}
+
+.setup-prop--clapper {
+    left: 2%;
+    top: 14%;
+    width: 21%;
+    rotate: -12deg;
+    animation-delay: 0.15s, 0s;
+}
+.setup-prop--ticket {
+    right: 2%;
+    top: 12%;
+    width: 20%;
+    rotate: 14deg;
+    animation-delay: 0.25s, -2s;
+}
+.setup-prop--play {
+    right: 6%;
+    bottom: 20%;
+    width: 17%;
+    z-index: 3;
+    animation-delay: 0.35s, -4s;
+}
+.setup-prop--reel {
+    left: 4%;
+    bottom: 18%;
+    width: 19%;
+    z-index: 3;
+    rotate: -8deg;
+    animation-delay: 0.45s, -1s;
+}
+.setup-prop--star {
+    left: 46%;
+    top: 0%;
+    width: 11%;
+    animation-delay: 0.55s, -3s;
+}
+
+.setup-card.apikey-box {
+    max-width: 460px;
+    padding: 40px 38px 30px;
+    text-align: left;
+    animation: byFadeUp 0.7s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.setup-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.setup-brand .apikey-logo {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+}
+
+.setup-brand .apikey-title {
+    font-size: 24px;
+    margin: 0;
+}
+
+.setup-welcome {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0 0 8px;
+    color: var(--text);
+}
+
+.setup-tagline {
+    margin: 0 0 18px;
+    font-size: 15px;
+    color: var(--text2);
+}
+
+.setup-card .apikey-sub {
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.setup-card .apikey-input-error {
+    border-color: var(--danger) !important;
+}
+
+.setup-go {
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+}
+
+.setup-skip {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: var(--text3);
+    font-family: var(--font-body);
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.setup-skip:hover {
+    color: var(--text2);
+}
+
+@media (max-width: 900px) {
+    .apikey-modal.setup {
+        grid-template-columns: minmax(0, 460px);
+        justify-content: center;
+    }
+
+    .setup-stage {
+        display: none;
+    }
+}
+
+/* ── Keyframes ────────────────────────────────────────────────────────────── */
+@keyframes byFloat {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes byBob {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-3px) rotate(-6deg);
+    }
+}
+
+@keyframes byWiggle {
+    0%,
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+    30% {
+        transform: rotate(-12deg) scale(1.12);
+    }
+    60% {
+        transform: rotate(9deg) scale(1.06);
+    }
+}
+
+@keyframes byPulse {
+    0%,
+    100% {
+        transform: scale(0.9);
+        opacity: 0.85;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 1;
+    }
+}
+
+@keyframes byPop {
+    from {
+        opacity: 0;
+        scale: 0.6;
+    }
+}
+
+@keyframes byPeek {
+    from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.8);
+    }
+}
+
+@keyframes byDrift {
+    0%,
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+        transform: translate(6px, -12px) rotate(4deg);
+    }
+    66% {
+        transform: translate(-5px, -4px) rotate(-3deg);
+    }
+}
+
+@keyframes byShadow {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(0.85);
+        opacity: 0.65;
+    }
+}
+
+@keyframes byOrbit {
+    to {
+        transform: rotateX(72deg) rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    .shelf-icon,
+    .setup-mascot,
+    .setup-prop,
+    .setup-floor,
+    .setup-orbit,
+    .hero::after,
+    .empty-state::before,
+    .search-empty::before,
+    .sidebar-empty::before,
+    .library-header::after,
+    .by-mascot-error {
+        animation: none;
+    }
+}
+
+body.no-anim::before {
+    animation: none;
+}
+
+/* "Reduce animations" also skips the entrance delays above */
+body.no-anim *,
+body.no-anim *::before,
+body.no-anim *::after {
+    animation-delay: 0s !important;
 }

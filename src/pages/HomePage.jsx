@@ -9,6 +9,11 @@ import { useRatings, getRatingForItem } from "../utils/useRatings";
 import { isRestricted } from "../utils/ageRating";
 import { storage } from "../utils/storage";
 import { loadHomeLayout, loadHomeViewMode } from "../utils/homeLayout";
+import iconContinue from "../assets/art/obj-play.webp";
+import iconRecommended from "../assets/art/obj-ingresso.webp";
+import iconMovies from "../assets/art/obj-pipoca.webp";
+import iconTV from "../assets/art/obj-claquete.webp";
+import iconTopRated from "../assets/art/obj-estrela.webp";
 
 /**
  * Extract up to `count` unique, recently watched items from the user's
@@ -349,7 +354,11 @@ export default function HomePage({
           });
           if (viewMode !== "list")
             return (
-              <ShelfRow key="continue" title={t("home.rows.continue")}>
+              <ShelfRow
+                key="continue"
+                title={t("home.rows.continue")}
+                icon={iconContinue}
+              >
                 {continueCards}
               </ShelfRow>
             );
@@ -425,10 +434,10 @@ export default function HomePage({
         };
 
         // Render a section as a horizontal shelf (ByView default)
-        const renderShelf = (key, title, items) => {
+        const renderShelf = (key, title, items, extra = {}) => {
           if (!items || items.length === 0) return null;
           return (
-            <ShelfRow key={key} title={title}>
+            <ShelfRow key={key} title={title} {...extra}>
               {items.map((item) => {
                 const type = item.media_type === "tv" ? "tv" : "movie";
                 const rd = enrichedRatingsMap[`${type}_${item.id}`] || {};
@@ -453,7 +462,7 @@ export default function HomePage({
         if (id === "recommended") {
           if (filteredRecommendedItems.length === 0) return null;
           if (viewMode === "shelf")
-            return renderShelf("recommended", t("home.rows.recommended"), filteredRecommendedItems);
+            return renderShelf("recommended", t("home.rows.recommended"), filteredRecommendedItems, { icon: iconRecommended });
           if (viewMode === "list")
             return renderList(
               "recommended",
@@ -475,7 +484,7 @@ export default function HomePage({
         if (id === "trendingMovies") {
           if (trendingMovieItems.length === 0) return null;
           if (viewMode === "shelf")
-            return renderShelf("trendingMovies", t("home.rows.trendingMovies"), trendingMovieItems);
+            return renderShelf("trendingMovies", t("home.rows.trendingMovies"), trendingMovieItems, { icon: iconMovies });
           if (viewMode === "list")
             return renderList(
               "trendingMovies",
@@ -497,7 +506,7 @@ export default function HomePage({
         if (id === "trendingTV") {
           if (trendingTVItems.length === 0) return null;
           if (viewMode === "shelf")
-            return renderShelf("trendingTV", t("home.rows.trendingTV"), trendingTVItems);
+            return renderShelf("trendingTV", t("home.rows.trendingTV"), trendingTVItems, { icon: iconTV, ranked: true, badge: t("home.top10") });
           if (viewMode === "list")
             return renderList(
               "trendingTV",
@@ -519,7 +528,7 @@ export default function HomePage({
         if (id === "topRated") {
           if (topRatedItems.length === 0) return null;
           if (viewMode === "shelf")
-            return renderShelf("topRated", t("home.rows.topRated"), topRatedItems);
+            return renderShelf("topRated", t("home.rows.topRated"), topRatedItems, { icon: iconTopRated });
           if (viewMode === "list")
             return renderList("topRated", t("home.rows.topRated"), null, topRatedItems);
           return (

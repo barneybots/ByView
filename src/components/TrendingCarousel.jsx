@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
+import { useTranslation } from "react-i18next";
 import { imgUrl, isAnimeContent } from "../utils/api";
 import { StarIcon, ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 
@@ -23,11 +24,14 @@ function visibilityRatio(el, scrollRoot) {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 const RatingBadge = memo(function RatingBadge({ cert, restricted }) {
+  const { t } = useTranslation();
   if (!cert) return null;
   return (
     <span
       className={`carousel-rating-badge${restricted ? " carousel-rating-badge--restricted" : ""}`}
-      title={restricted ? "Age-restricted" : `Rated ${cert}`}
+      title={
+        restricted ? t("trending.ageRestricted") : t("trending.rated", { cert })
+      }
     >
       {cert}
     </span>
@@ -44,6 +48,7 @@ const CarouselSlot = memo(function CarouselSlot({
   restricted,
   isAnime,
 }) {
+  const { t } = useTranslation();
   if (!item) return null;
   const isCenter = offset === 0;
   const abs = Math.abs(offset);
@@ -105,7 +110,7 @@ const CarouselSlot = memo(function CarouselSlot({
 
         {isUnreleased && (
           <div className="carousel-unreleased-overlay">
-            <span className="carousel-unreleased-label">🔒 Coming Soon</span>
+            <span className="carousel-unreleased-label">{t("trending.comingSoon")}</span>
             {releaseLabel && (
               <span className="carousel-unreleased-date">{releaseLabel}</span>
             )}
@@ -135,7 +140,7 @@ const CarouselSlot = memo(function CarouselSlot({
             {year && <span>{year}</span>}
             {item.media_type && (
               <span className="carousel-info__type">
-                {item.media_type === "tv" ? "Series" : "Movie"}
+                {item.media_type === "tv" ? t("common.series") : t("common.movie")}
               </span>
             )}
           </div>
@@ -154,6 +159,7 @@ export default function TrendingCarousel({
   titleHighlight,
   ratingsMap = {},
 }) {
+  const { t } = useTranslation();
   const count = items.length;
   const activeRef = useRef(0);
   const [active, setActive] = useState(0);
@@ -391,7 +397,7 @@ export default function TrendingCarousel({
         <button
           className="carousel-btn carousel-btn--left"
           onClick={handlePrev}
-          aria-label="Previous"
+          aria-label={t("trending.previous")}
         >
           <ChevronLeftIcon size={22} />
         </button>
@@ -422,7 +428,7 @@ export default function TrendingCarousel({
         <button
           className="carousel-btn carousel-btn--right"
           onClick={handleNext}
-          aria-label="Next"
+          aria-label={t("trending.next")}
         >
           <ChevronRightIcon size={22} />
         </button>
@@ -434,7 +440,7 @@ export default function TrendingCarousel({
             key={`dot-${i}`}
             className={`carousel-dot${active === i ? " carousel-dot--active" : ""}`}
             onClick={() => handleDot(i)}
-            aria-label={`Go to ${i + 1}`}
+            aria-label={t("trending.goTo", { number: i + 1 })}
           />
         ))}
         {count > 15 && (

@@ -1,5 +1,25 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation, Trans } from "react-i18next";
+import i18n from "../i18n";
+import brand from "../../brand.json";
 import { StreambertLogo, PlayIcon } from "./Icons";
+import mascotPopcorn from "../assets/art/mascote-pipoca.webp";
+import propClapper from "../assets/art/obj-claquete.webp";
+import propTicket from "../assets/art/obj-ingresso.webp";
+import propPlay from "../assets/art/obj-play.webp";
+import propReel from "../assets/art/obj-rolo.webp";
+import propStar from "../assets/art/obj-estrela.webp";
+
+const GUIDE_URL = `https://github.com/${brand.repo}/blob/main/tmdb-tutorial.md`;
+
+// 3D props floating around the mascot on the welcome screen
+const PROPS = [
+  { src: propClapper, cls: "setup-prop--clapper" },
+  { src: propTicket, cls: "setup-prop--ticket" },
+  { src: propPlay, cls: "setup-prop--play" },
+  { src: propReel, cls: "setup-prop--reel" },
+  { src: propStar, cls: "setup-prop--star" },
+];
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 
@@ -42,33 +62,20 @@ async function validateToken(token) {
 }
 
 function errorMessage(reason, status) {
-  switch (reason) {
-    case "invalid_token":
-      return {
-        title: "Invalid token",
-        body: "TMDB rejected the token (401 Unauthorized). Make sure you copied the long JWT Read Access Token, not the shorter API Key.",
-      };
-    case "forbidden":
-      return {
-        title: "Access denied",
-        body: "TMDB returned 403 Forbidden. Your account may be suspended or the token may have been revoked.",
-      };
-    case "timeout":
-      return {
-        title: "Request timed out",
-        body: "TMDB took too long to respond. Check your internet connection and try again.",
-      };
-    case "unreachable":
-      return {
-        title: "Cannot reach TMDB",
-        body: "No connection to api.themoviedb.org. Check your internet connection.",
-      };
-    default:
-      return {
-        title: "Something went wrong",
-        body: `TMDB returned an unexpected error${status ? ` (HTTP ${status})` : ""}. Try again in a moment.`,
-      };
-  }
+  const key =
+    {
+      invalid_token: "invalidToken",
+      forbidden: "forbidden",
+      timeout: "timeout",
+      unreachable: "unreachable",
+    }[reason] || "unexpected";
+  return {
+    title: i18n.t(`setup.errors.${key}.title`),
+    body:
+      key === "unexpected" && status
+        ? i18n.t("setup.errors.unexpected.bodyWithStatus", { status })
+        : i18n.t(`setup.errors.${key}.body`),
+  };
 }
 
 function ExternalLink({ href, className, children }) {
@@ -87,18 +94,18 @@ function ExternalLink({ href, className, children }) {
 }
 
 export default function SetupScreen({ onSave, onSkip }) {
+  const { t } = useTranslation();
   const [key, setKey] = useState("");
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(null); // { title, body }
   const inputRef = useRef(null);
-  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       window.focus();
       inputRef.current?.focus();
     }, 50);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSubmit = async () => {
@@ -116,36 +123,58 @@ export default function SetupScreen({ onSave, onSkip }) {
   };
 
   return (
-    <div className="apikey-modal">
-      <div className="apikey-box">
-        <div className="apikey-logo">
-          <StreambertLogo />
+    <div className="apikey-modal setup">
+      <div className="setup-stage" aria-hidden="true">
+        <div className="setup-orbit" />
+        {PROPS.map((p) => (
+          <img
+            key={p.cls}
+            className={`setup-prop ${p.cls}`}
+            src={p.src}
+            alt=""
+            draggable="false"
+          />
+        ))}
+        <img
+          className="setup-mascot"
+          src={mascotPopcorn}
+          alt=""
+          draggable="false"
+        />
+        <div className="setup-floor" />
+      </div>
+
+      <div className="apikey-box setup-card">
+        <div className="setup-brand">
+          <span className="apikey-logo">
+            <StreambertLogo />
+          </span>
+          <span className="apikey-title">{brand.name}</span>
         </div>
-        <div className="apikey-title">ByView</div>
+        <h1 className="setup-welcome">
+          {t("setup.welcome", { app: brand.name })}
+        </h1>
+        <p className="setup-tagline">{t("setup.tagline")}</p>
         <p className="apikey-sub">
-          Enter your <strong>free</strong> TMDB{" "}
-          <strong>Read Access Token</strong> to get started.
-          <br />
-          Go to{" "}
-          <ExternalLink
-            className="apikey-link"
-            href="https://www.themoviedb.org/settings/api"
-          >
-            themoviedb.org → Settings → API
-          </ExternalLink>{" "}
-          and copy the <em>API Read Access Token</em> (the long JWT, not the
-          shorter API Key below).
-          <br />
-          <ExternalLink
-            className="apikey-link"
-            href="https://github.com/barneybots/ByView/blob/main/tmdb-tutorial.md"
-          >
-            Step-by-step guide on how to get that Token
-          </ExternalLink>
+          <Trans
+            i18nKey="setup.intro"
+            components={{
+              strong: <strong />,
+              em: <em />,
+              br: <br />,
+              settingsLink: (
+                <ExternalLink
+                  className="apikey-link"
+                  href="https://www.themoviedb.org/settings/api"
+                />
+              ),
+              guideLink: <ExternalLink className="apikey-link" href={GUIDE_URL} />,
+            }}
+          />
         </p>
         <input
           className={`apikey-input${error ? " apikey-input-error" : ""}`}
-          placeholder="Paste your TMDB Read Access Token (eyJ...)..."
+          placeholder={t("setup.tokenPlaceholder")}
           value={key}
           onChange={(e) => {
             setKey(e.target.value);
@@ -154,11 +183,7 @@ export default function SetupScreen({ onSave, onSkip }) {
           onKeyDown={(e) => e.key === "Enter" && !checking && handleSubmit()}
           ref={inputRef}
           disabled={checking}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          style={{
-            borderColor: error ? "#f44336" : focused ? "var(--red)" : undefined,
-          }}
+          spellCheck={false}
         />
 
         {error && (
@@ -169,46 +194,24 @@ export default function SetupScreen({ onSave, onSkip }) {
         )}
 
         <button
-          className="btn btn-primary"
-          style={{
-            width: "100%",
-            justifyContent: "center",
-            padding: "13px",
-            marginTop: error ? 0 : undefined,
-          }}
+          className="btn btn-primary setup-go"
           onClick={handleSubmit}
           disabled={!key.trim() || checking}
         >
           {checking ? (
             <>
-              <span className="apikey-spinner" /> Checking…
+              <span className="apikey-spinner" /> {t("setup.checking")}
             </>
           ) : (
             <>
-              <PlayIcon /> Let's go
+              <PlayIcon /> {t("setup.letsGo")}
             </>
           )}
         </button>
 
         {onSkip && (
-          <button
-            onClick={onSkip}
-            style={{
-              marginTop: 14,
-              background: "none",
-              border: "none",
-              color: "var(--text3)",
-              fontSize: 13,
-              cursor: "pointer",
-              padding: "6px 0",
-              width: "100%",
-              textAlign: "center",
-              transition: "color 0.2s",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--text2)")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text3)")}
-          >
-            Skip for now
+          <button className="setup-skip" onClick={onSkip}>
+            {t("setup.skip")}
           </button>
         )}
       </div>

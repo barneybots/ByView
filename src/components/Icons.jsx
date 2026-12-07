@@ -1,6 +1,8 @@
+import byviewIcon from "../assets/art/icon-3d.webp";
+
 export const StreambertLogo = ({ style }) => (
   <img
-    src="./logo.svg"
+    src={byviewIcon}
     alt="ByView"
     width="44"
     height="44"
