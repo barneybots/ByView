@@ -6,15 +6,19 @@
     "series": "Series"
   },
   "sidebar": {
-    "back": "Back (Ctrl+Z)",
-    "search": "Search  (⌘F)",
+    "back": "Back",
+    "search": "Search",
     "home": "Home",
-    "library": "Library & History",
+    "library": "Library",
     "downloads": "Downloads",
-    "remove": "Remove",
-    "help": "Help & Shortcuts (?)",
+    "remove": "Remove from list",
+    "help": "Help & shortcuts",
     "settings": "Settings",
-    "quit": "Quit App"
+    "quit": "Quit",
+    "myList": "My list",
+    "emptyList": "Save a movie or series and it shows up here.",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu"
   },
   "library": {
     "title": "My Library",
@@ -59,7 +63,7 @@
       "a18": "18 — Adults only (NC-17 / FSK 18)"
     },
     "reset": {
-      "title": "RESET BYVIEW?",
+      "title": "Reset ByView?",
       "description": "This will permanently delete all your settings, watch history, saved titles, progress data, and cached data. Your downloaded video files will <hl>not</hl> be deleted.",
       "confirm": "Yes, Reset Everything"
     },
@@ -93,6 +97,8 @@
       "title": "Home Page Layout",
       "description": "Choose which rows appear on the Home page and drag to reorder them. The hero banner is always shown at the top.",
       "rowStyle": "Row display style",
+      "shelf": "Shelves",
+      "shelfDesc": "Horizontal rows you can scroll",
       "carousel": "Carousel",
       "carouselDesc": "Scrollable spotlight with featured poster",
       "grid": "⊞ Grid",
@@ -121,7 +127,7 @@
       "import": "⬇ Import Backup"
     },
     "page": {
-      "title": "SETTINGS",
+      "title": "Settings",
       "subtitle": "App configuration for ByView"
     },
     "nav": {
@@ -307,13 +313,13 @@
       "progressDesc": "Resets all watch history, continue-watching progress, and watched / completed markings for movies and series. Also clears internal video player session data.",
       "clearProgress": "Clear Progress",
       "watchDataCleared": "✓ Watch data cleared",
-      "progressConfirmTitle": "CLEAR WATCH PROGRESS?",
+      "progressConfirmTitle": "Clear watch progress?",
       "progressConfirmDesc": "This will permanently delete all watch history, continue-watching progress, and watched/completed markings for all movies and series.",
       "progressConfirmBtn": "Yes, Clear Everything",
       "deleteTitle": "Delete All Downloads",
       "deleteDesc": "Permanently deletes all video files that were downloaded through ByView and removes them from the download list. Only files downloaded through the app will be deleted, nothing else in your folder is touched.",
       "deleteAll": "Delete All",
-      "deleteConfirmTitle": "DELETE ALL DOWNLOADS?",
+      "deleteConfirmTitle": "Delete all downloads?",
       "deleteConfirmDesc": "This will permanently delete all video files downloaded through ByView and remove them from the download list.",
       "deleteConfirmBtn": "Yes, Delete All",
       "allRemoved": "✓ All downloads removed",
@@ -329,8 +335,8 @@
       "theme": "Theme",
       "themes": {
         "dark": {
-          "label": "Dark",
-          "description": "Default dark theme"
+          "label": "ByView",
+          "description": "Black with a violet tint (default)"
         },
         "amoled": {
           "label": "AMOLED",
@@ -354,6 +360,7 @@
         }
       },
       "accents": {
+        "violet": "ByView violet",
         "red": "Red",
         "blue": "Blue",
         "purple": "Purple",
@@ -416,7 +423,7 @@
     "cancelAndClose": "Cancel & Close App"
   },
   "errorBoundary": {
-    "title": "SOMETHING WENT WRONG",
+    "title": "Something went wrong",
     "message": "An unexpected error occurred in this section. Your data is safe, you can try reloading the app.",
     "tryAgain": "Try Again",
     "reload": "Reload App"
@@ -468,7 +475,7 @@
       "dmg": "macOS installer (Universal)",
       "fallback": "installer"
     },
-    "title": "UPDATE AVAILABLE",
+    "title": "Update available",
     "viewOn": "View on {{source}}",
     "readyToInstall": "is ready to install",
     "whatsNew": "What's New",
@@ -643,7 +650,7 @@
     },
     "deleteConfirm": "Delete \"{{name}}\"?",
     "deleteConfirmWithFile": "Delete \"{{name}}\" and its file?",
-    "title": "DOWNLOADS",
+    "title": "Downloads",
     "subtitleActive": "{{active}} active · {{completed}} completed",
     "subtitleNone": "No active downloads · {{completed}} completed",
     "filterPlaceholder": "Filter downloads…",
@@ -765,7 +772,10 @@
     },
     "heroType": "Trending · Movie",
     "watchNow": "Watch Now",
-    "moreInfo": "More Info"
+    "moreInfo": "More Info",
+    "spotlight": "Spotlight {{n}}",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right"
   },
   "mediaCard": {
     "noImage": "No Image",
@@ -825,7 +835,7 @@
     "hint": "Search for movies and series  ·  <kbd>ESC</kbd> to close"
   },
   "shortcuts": {
-    "title": "KEYBOARD SHORTCUTS",
+    "title": "Keyboard shortcuts",
     "openSearch": "Open search",
     "searchOnPage": "Search on a page",
     "closeSearch": "Close search / modal",

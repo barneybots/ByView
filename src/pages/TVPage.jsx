@@ -314,7 +314,7 @@ const INJECT_SKIP_CONTROLS = `
     } else {
       btn.style.right = '24px';
     }
-    btn.onmouseenter = function() { btn.style.background = 'rgba(229,9,20,0.85)'; btn.style.borderColor = '#e5091466'; };
+    btn.onmouseenter = function() { btn.style.background = 'rgba(124,58,237,0.85)'; btn.style.borderColor = '#7c3aed66'; };
     btn.onmouseleave = function() { btn.style.background = 'rgba(0,0,0,0.72)'; btn.style.borderColor = 'rgba(255,255,255,0.18)'; };
     btn.onclick = function(e) {
       e.stopPropagation();
@@ -2472,8 +2472,8 @@ export default function TVPage({
                       animation: "slideDown 0.2s ease",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(229,9,20,0.85)";
-                      e.currentTarget.style.borderColor = "rgba(229,9,20,0.5)";
+                      e.currentTarget.style.background = "color-mix(in srgb, var(--red) 85%, transparent)";
+                      e.currentTarget.style.borderColor = "color-mix(in srgb, var(--red) 50%, transparent)";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = "rgba(0,0,0,0.72)";
@@ -2858,7 +2858,7 @@ const EpisodeCard = memo(function EpisodeCard({
               style={{
                 borderColor:
                   epDownload.status === "downloading"
-                    ? "rgba(229,9,20,0.5)"
+                    ? "color-mix(in srgb, var(--red) 50%, transparent)"
                     : "rgba(72,199,116,0.5)",
                 color:
                   epDownload.status === "downloading"
@@ -2866,7 +2866,7 @@ const EpisodeCard = memo(function EpisodeCard({
                     : "#4caf50",
                 background:
                   epDownload.status === "downloading"
-                    ? "rgba(229,9,20,0.12)"
+                    ? "color-mix(in srgb, var(--red) 12%, transparent)"
                     : "rgba(72,199,116,0.18)",
               }}
               onClick={(e) => {

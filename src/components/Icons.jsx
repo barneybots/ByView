@@ -374,3 +374,19 @@ export const CastIcon = ({ size = 20 }) => (
     <path d="M16 15.503A5.041 5.041 0 1 0 16 5.42a5.041 5.041 0 0 0 0 10.083zm0 2.215c-6.703 0-11 3.699-11 5.5v3.363h22v-3.363c0-2.178-4.068-5.5-11-5.5z" />
   </svg>
 );
+
+// ── ByView sidebar icons ─────────────────────────────────────────────────────
+export const LibraryIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="5" height="18" rx="1.5" />
+    <rect x="10" y="3" width="5" height="18" rx="1.5" />
+    <path d="m17.5 4.5 3.4 15.6" />
+  </svg>
+);
+
+export const SidebarToggleIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="M9 4v16" />
+  </svg>
+);

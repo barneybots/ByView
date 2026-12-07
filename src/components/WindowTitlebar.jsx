@@ -42,8 +42,8 @@ export default function WindowTitlebar() {
         right: 0,
         height: 32,
         zIndex: 10000,
-        background: "var(--bg)",
-        borderBottom: "1px solid var(--border)",
+        background: "var(--surface)",
+        borderBottom: "1px solid color-mix(in srgb, var(--border) 70%, transparent)",
         display: "flex",
         alignItems: "center",
         userSelect: "none",
@@ -54,10 +54,13 @@ export default function WindowTitlebar() {
       {/* App name / logo */}
       <div
         style={{
-          paddingLeft: 12, // sit over the sidebar
+          paddingLeft: 12,
+          display: "flex",
+          alignItems: "center",
+          gap: 7,
           fontSize: 12,
-          fontWeight: 700,
-          letterSpacing: 2,
+          fontWeight: 600,
+          letterSpacing: "-0.01em",
           color: "var(--text3)",
           fontFamily: "var(--font-display)",
           flexGrow: 1,
@@ -66,7 +69,8 @@ export default function WindowTitlebar() {
           textOverflow: "ellipsis",
         }}
       >
-        STREAMBERT
+        <img src="./logo.svg" alt="" width="14" height="14" />
+        ByView
       </div>
 
       {/* Window control buttons, NOT draggable */}
@@ -139,7 +143,7 @@ export default function WindowTitlebar() {
         {/* Close */}
         <TitlebarBtn
           onClick={close}
-          hoverBg="rgba(229,9,20,0.85)"
+          hoverBg="#e81123"
           title="Close"
         >
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none">

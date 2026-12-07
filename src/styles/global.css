@@ -1,41 +1,38 @@
+/* Fonts: Space Grotesk (titles) and Inter (text), both OFL-1.1, see fonts/LICENSE-*.txt */
 @font-face {
-    font-family: "Bebas Neue";
-    src: url("fonts/bebas-neue-regular.woff2") format("woff2");
-    font-weight: 400;
+    font-family: "Space Grotesk";
     font-style: normal;
     font-display: swap;
+    font-weight: 300 700;
+    src: url("fonts/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-    font-family: "DM Sans";
-    src: url("fonts/dm-sans-300.woff2") format("woff2");
-    font-weight: 300;
+    font-family: "Space Grotesk";
     font-style: normal;
     font-display: swap;
+    font-weight: 300 700;
+    src: url("fonts/space-grotesk-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-    font-family: "DM Sans";
-    src: url("fonts/dm-sans-regular.woff2") format("woff2");
-    font-weight: 400;
+    font-family: "Inter";
     font-style: normal;
     font-display: swap;
+    font-weight: 100 900;
+    src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-    font-family: "DM Sans";
-    src: url("fonts/dm-sans-500.woff2") format("woff2");
-    font-weight: 500;
+    font-family: "Inter";
     font-style: normal;
     font-display: swap;
-}
-
-@font-face {
-    font-family: "DM Sans";
-    src: url("fonts/dm-sans-600.woff2") format("woff2");
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
+    font-weight: 100 900;
+    src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 *,
@@ -47,23 +44,26 @@
 }
 
 :root {
-    --bg: #0a0a0a;
-    --surface: #111111;
-    --surface2: #1a1a1a;
-    --surface3: #222222;
-    --border: #2a2a2a;
-    --red: #e50914;
-    --red2: #ff1a24;
-    --red-dim: rgba(229, 9, 20, 0.15);
-    --red-glow: 0 0 30px rgba(229, 9, 20, 0.3);
+    /* ByView: black + violet. Accent vars keep the upstream --red* names so
+       every component that reads them follows the chosen accent colour. */
+    --bg: #07060b;
+    --surface: #0e0c14;
+    --surface2: #15121d;
+    --surface3: #1d1928;
+    --border: #262033;
+    --red: #8b5cf6;
+    --red2: #a78bfa;
+    --red-dim: rgba(139, 92, 246, 0.16);
+    --red-glow: 0 0 32px rgba(139, 92, 246, 0.35);
+    --danger: #f43f5e;
     --gold: #c8a84b;
-    --text: #f0f0f0;
-    --text2: #c0c0c0;
-    --text3: #909090;
-    --sidebar: 72px;
-    --radius: 8px;
-    --font-display: "Bebas Neue", sans-serif;
-    --font-body: "DM Sans", sans-serif;
+    --text: #f4f2fa;
+    --text2: #c9c3d9;
+    --text3: #8f88a3;
+    --sidebar: 248px;
+    --radius: 12px;
+    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
 }
 
 html,
@@ -125,12 +125,12 @@ body,
     width: 100%;
     height: 100%;
     display: block;
-    filter: drop-shadow(0 0 8px rgba(229, 9, 20, 0.5));
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--red) 50%, transparent));
     transition: filter 0.2s;
 }
 
 .sidebar-logo:hover img {
-    filter: drop-shadow(0 0 16px rgba(229, 9, 20, 0.8));
+    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--red) 80%, transparent));
 }
 
 .sidebar-sep {
@@ -1503,7 +1503,7 @@ body.no-anim *::after {
     width: 80px;
     height: 80px;
     margin: 0 auto 20px;
-    filter: drop-shadow(0 0 20px rgba(229, 9, 20, 0.6));
+    filter: drop-shadow(0 0 20px color-mix(in srgb, var(--red) 60%, transparent));
 }
 
 .apikey-title {
@@ -1748,7 +1748,7 @@ body.no-anim *::after {
 .tag-red {
     background: var(--red-dim);
     color: var(--red);
-    border: 1px solid rgba(229, 9, 20, 0.3);
+    border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
 }
 
 a {
@@ -1798,7 +1798,7 @@ kbd {
 }
 
 .player-overlay-btn:hover {
-    background: rgba(229, 9, 20, 0.85);
+    background: color-mix(in srgb, var(--red) 85%, transparent);
     border-color: var(--red);
 }
 
@@ -2094,8 +2094,8 @@ kbd {
 }
 
 .dl-card-active {
-    border-color: rgba(229, 9, 20, 0.3);
-    background: rgba(229, 9, 20, 0.04);
+    border-color: color-mix(in srgb, var(--red) 30%, transparent);
+    background: color-mix(in srgb, var(--red) 4%, transparent);
 }
 
 /* ── Watched badge on poster cards ─────────────────────────────────────── */
@@ -2227,14 +2227,14 @@ kbd {
 }
 
 .saved-thumb.drag-over {
-    outline: 2px solid var(--accent, #e50914);
+    outline: 2px solid var(--red);
     outline-offset: 2px;
     border-radius: 4px;
 }
 
 /* Controller navigation focus ring — added/removed by gamepadSpatialNav.js */
 .gamepad-focused {
-    outline: 3px solid var(--accent, #e50914) !important;
+    outline: 3px solid var(--red) !important;
     outline-offset: 3px;
     border-radius: var(--radius, 6px);
     transition: outline-offset 0.12s ease;
@@ -2511,7 +2511,7 @@ kbd {
 .close-confirm-modal {
     width: 420px;
     background: var(--surface);
-    border: 1px solid rgba(229, 9, 20, 0.4);
+    border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
     border-radius: 16px;
     padding: 36px 32px 28px;
     display: flex;
@@ -2519,9 +2519,9 @@ kbd {
     align-items: center;
     gap: 16px;
     box-shadow:
-        0 0 0 1px rgba(229, 9, 20, 0.15),
+        0 0 0 1px color-mix(in srgb, var(--red) 15%, transparent),
         0 32px 60px color-mix(in srgb, var(--bg) 70%, transparent),
-        0 0 60px rgba(229, 9, 20, 0.08);
+        0 0 60px color-mix(in srgb, var(--red) 8%, transparent);
     animation: slideUp 0.2s ease;
 }
 
@@ -2533,13 +2533,13 @@ kbd {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: rgba(229, 9, 20, 0.12);
-    border: 1.5px solid rgba(229, 9, 20, 0.5);
+    background: color-mix(in srgb, var(--red) 12%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--red) 50%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--red);
-    box-shadow: 0 0 24px rgba(229, 9, 20, 0.2);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--red) 20%, transparent);
 }
 
 .close-confirm-icon-ring svg {
@@ -2627,8 +2627,8 @@ kbd {
 }
 
 .age-rating-badge--restricted {
-    background: rgba(229, 9, 20, 0.15);
-    border-color: rgba(229, 9, 20, 0.4);
+    background: color-mix(in srgb, var(--red) 15%, transparent);
+    border-color: color-mix(in srgb, var(--red) 40%, transparent);
     color: #ff6b6b;
 }
 
@@ -2698,8 +2698,8 @@ kbd {
 }
 
 .card-age-badge--restricted {
-    background: rgba(229, 9, 20, 0.82);
-    border-color: rgba(229, 9, 20, 0.6);
+    background: color-mix(in srgb, var(--red) 82%, transparent);
+    border-color: color-mix(in srgb, var(--red) 60%, transparent);
     color: #fff;
 }
 
@@ -2719,8 +2719,8 @@ kbd {
 }
 
 .age-rating-pill--restricted {
-    background: rgba(229, 9, 20, 0.12);
-    border-color: rgba(229, 9, 20, 0.45);
+    background: color-mix(in srgb, var(--red) 12%, transparent);
+    border-color: color-mix(in srgb, var(--red) 45%, transparent);
     color: #ff6b6b;
 }
 
@@ -2861,7 +2861,7 @@ kbd {
     border: 1px solid var(--red);
     border-radius: 8px;
     padding: 6px 10px 6px 12px;
-    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 10%, transparent);
     margin-bottom: 12px;
     max-width: 520px;
 }
@@ -3187,7 +3187,7 @@ kbd {
 
 .dl-card__bar-fill--active {
     background: var(--red);
-    box-shadow: 0 0 8px rgba(229, 9, 20, 0.6);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--red) 60%, transparent);
 }
 
 .dl-card__log {

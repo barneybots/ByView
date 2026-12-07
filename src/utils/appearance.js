@@ -4,6 +4,14 @@
 
 export const ACCENT_PRESETS = [
   {
+    id: "violet",
+    label: "ByView",
+    color: "#8b5cf6",
+    color2: "#a78bfa",
+    dim: "rgba(139,92,246,0.16)",
+    glow: "0 0 32px rgba(139,92,246,0.35)",
+  },
+  {
     id: "red",
     label: "Red",
     color: "#e50914",
@@ -18,14 +26,6 @@ export const ACCENT_PRESETS = [
     color2: "#3b82f6",
     dim: "rgba(37,99,235,0.15)",
     glow: "0 0 30px rgba(37,99,235,0.3)",
-  },
-  {
-    id: "purple",
-    label: "Purple",
-    color: "#7c3aed",
-    color2: "#8b5cf6",
-    dim: "rgba(124,58,237,0.15)",
-    glow: "0 0 30px rgba(124,58,237,0.3)",
   },
   {
     id: "green",
@@ -72,17 +72,17 @@ export function applyAccentColor(presetId) {
 export const THEME_PRESETS = [
   {
     id: "dark",
-    label: "Dark",
-    description: "Default dark theme",
+    label: "ByView",
+    description: "Black with a violet tint (default)",
     vars: {
-      "--bg": "#0a0a0a",
-      "--surface": "#111111",
-      "--surface2": "#1a1a1a",
-      "--surface3": "#222222",
-      "--border": "#2a2a2a",
-      "--text": "#f0f0f0",
-      "--text2": "#c0c0c0",
-      "--text3": "#909090",
+      "--bg": "#07060b",
+      "--surface": "#0e0c14",
+      "--surface2": "#15121d",
+      "--surface3": "#1d1928",
+      "--border": "#262033",
+      "--text": "#f4f2fa",
+      "--text2": "#c9c3d9",
+      "--text3": "#8f88a3",
     },
   },
   {
@@ -155,14 +155,14 @@ export const THEME_PRESETS = [
 
 /** Default custom theme vars (used when user first opens the custom editor). */
 export const DEFAULT_CUSTOM_VARS = {
-  "--bg": "#0a0a0a",
-  "--surface": "#111111",
-  "--surface2": "#1a1a1a",
-  "--surface3": "#222222",
-  "--border": "#2a2a2a",
-  "--text": "#f0f0f0",
-  "--text2": "#c0c0c0",
-  "--text3": "#909090",
+  "--bg": "#07060b",
+  "--surface": "#0e0c14",
+  "--surface2": "#15121d",
+  "--surface3": "#1d1928",
+  "--border": "#262033",
+  "--text": "#f4f2fa",
+  "--text2": "#c9c3d9",
+  "--text3": "#8f88a3",
 };
 
 /**

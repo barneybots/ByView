@@ -69,7 +69,7 @@ function SettingsSelect({ value, onChange, options, style }) {
           padding: "9px 14px",
           background: open ? "var(--surface3)" : "var(--surface2)",
           border: `1px solid ${open ? "var(--red)" : "var(--border)"}`,
-          boxShadow: open ? "0 0 0 3px rgba(229,9,20,0.12)" : "none",
+          boxShadow: open ? "0 0 0 3px color-mix(in srgb, var(--red) 12%, transparent)" : "none",
           borderRadius: 8,
           color: "var(--text)",
           fontFamily: "var(--font-body)",
@@ -141,7 +141,7 @@ function SettingsSelect({ value, onChange, options, style }) {
                   borderRadius: 7,
                   cursor: "pointer",
                   color: active ? "var(--red)" : "var(--text)",
-                  background: active ? "rgba(229,9,20,0.10)" : "transparent",
+                  background: active ? "color-mix(in srgb, var(--red) 10%, transparent)" : "transparent",
                   fontWeight: active ? 600 : 400,
                   transition: "background 0.1s, color 0.1s",
                   whiteSpace: "nowrap",
@@ -212,8 +212,8 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
             width: 52,
             height: 52,
             borderRadius: "50%",
-            background: "rgba(229,9,20,0.12)",
-            border: "1px solid rgba(229,9,20,0.3)",
+            background: "color-mix(in srgb, var(--danger) 12%, transparent)",
+            border: "1px solid color-mix(in srgb, var(--danger) 30%, transparent)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -227,7 +227,8 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
           style={{
             fontFamily: "var(--font-display)",
             fontSize: 26,
-            letterSpacing: 1,
+            fontWeight: 700,
+            letterSpacing: "-0.02em",
             marginBottom: 10,
           }}
         >
@@ -249,7 +250,7 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
           />
           <br />
           <br />
-          <span style={{ color: "var(--red)" }}>
+          <span style={{ color: "var(--danger)" }}>
             {t("settings.common.cannotBeUndone")}
           </span>
         </div>
@@ -266,7 +267,7 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
             className="btn"
             style={{
               flex: 1,
-              background: "var(--red)",
+              background: "var(--danger)",
               color: "#fff",
               border: "none",
               fontWeight: 600,
@@ -319,8 +320,8 @@ function ConfirmDialog({
             width: 52,
             height: 52,
             borderRadius: "50%",
-            background: "rgba(229,9,20,0.12)",
-            border: "1px solid rgba(229,9,20,0.3)",
+            background: "color-mix(in srgb, var(--danger) 12%, transparent)",
+            border: "1px solid color-mix(in srgb, var(--danger) 30%, transparent)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -333,7 +334,8 @@ function ConfirmDialog({
           style={{
             fontFamily: "var(--font-display)",
             fontSize: 22,
-            letterSpacing: 1,
+            fontWeight: 700,
+            letterSpacing: "-0.02em",
             marginBottom: 10,
           }}
         >
@@ -350,7 +352,7 @@ function ConfirmDialog({
           {description}
           <br />
           <br />
-          <span style={{ color: "var(--red)" }}>
+          <span style={{ color: "var(--danger)" }}>
             {t("settings.common.cannotBeUndone")}
           </span>
         </div>
@@ -522,9 +524,9 @@ function CleanRow({
           style={
             danger
               ? {
-                  color: hovered ? "#fff" : "var(--red)",
-                  background: hovered ? "rgba(229,9,20,0.85)" : "transparent",
-                  borderColor: hovered ? "transparent" : "rgba(229,9,20,0.35)",
+                  color: hovered ? "#fff" : "var(--danger)",
+                  background: hovered ? "color-mix(in srgb, var(--danger) 85%, transparent)" : "transparent",
+                  borderColor: hovered ? "transparent" : "color-mix(in srgb, var(--danger) 35%, transparent)",
                   opacity: busy ? 0.5 : 1,
                   transition: "all 0.2s",
                 }
@@ -678,8 +680,8 @@ function VersionSection() {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              background: "rgba(229,9,20,0.12)",
-              border: "1px solid rgba(229,9,20,0.4)",
+              background: "color-mix(in srgb, var(--red) 12%, transparent)",
+              border: "1px solid color-mix(in srgb, var(--red) 40%, transparent)",
               color: "var(--red)",
               borderRadius: 8,
               padding: "6px 14px",
@@ -689,10 +691,10 @@ function VersionSection() {
               transition: "background 0.2s",
             }}
             onMouseEnter={(e) =>
-              (e.currentTarget.style.background = "rgba(229,9,20,0.22)")
+              (e.currentTarget.style.background = "color-mix(in srgb, var(--red) 22%, transparent)")
             }
             onMouseLeave={(e) =>
-              (e.currentTarget.style.background = "rgba(229,9,20,0.12)")
+              (e.currentTarget.style.background = "color-mix(in srgb, var(--red) 12%, transparent)")
             }
           >
             {t("settings.version.available", { version: result.latest })}
@@ -845,6 +847,11 @@ function HomeLayoutSection() {
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           {[
+            {
+              value: "shelf",
+              label: t("settings.homeLayout.shelf"),
+              desc: t("settings.homeLayout.shelfDesc"),
+            },
             {
               value: "carousel",
               label: t("settings.homeLayout.carousel"),
@@ -1298,7 +1305,7 @@ function BackupRestoreSection({ onRestored }) {
 function AppearanceSection() {
   const { t } = useTranslation();
   const [accent, setAccent] = useState(
-    () => storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red",
+    () => storage.get(STORAGE_KEYS.ACCENT_COLOR) || "violet",
   );
   const [fontSize, setFontSize] = useState(
     () => storage.get(STORAGE_KEYS.FONT_SIZE) || "normal",
@@ -1327,7 +1334,7 @@ function AppearanceSection() {
 
   // Remember the committed (saved) values to revert on unmount if unsaved
   const committedRef = useRef({
-    accent: storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red",
+    accent: storage.get(STORAGE_KEYS.ACCENT_COLOR) || "violet",
     theme: storage.get(STORAGE_KEYS.THEME) || "dark",
     customVars: storage.get(STORAGE_KEYS.CUSTOM_THEME_VARS) || {
       ...DEFAULT_CUSTOM_VARS,
@@ -1824,8 +1831,8 @@ function LibraryPrivacySection() {
               marginTop: 12,
               fontSize: 13,
               color: "var(--red)",
-              background: "rgba(229,9,20,0.08)",
-              border: "1px solid rgba(229,9,20,0.2)",
+              background: "color-mix(in srgb, var(--red) 8%, transparent)",
+              border: "1px solid color-mix(in srgb, var(--red) 20%, transparent)",
               borderRadius: 8,
               padding: "10px 14px",
             }}
@@ -2639,9 +2646,9 @@ function SectionGroupHeader({ title, subtitle }) {
         <div
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: 16,
-            letterSpacing: 2,
-            color: "var(--red)",
+            fontSize: 14,
+            letterSpacing: "0.12em",
+            color: "var(--red2)",
             textTransform: "uppercase",
             fontWeight: 700,
             whiteSpace: "nowrap",
@@ -2650,7 +2657,7 @@ function SectionGroupHeader({ title, subtitle }) {
           {title}
         </div>
         <div
-          style={{ flex: 1, height: 1, background: "rgba(229,9,20,0.18)" }}
+          style={{ flex: 1, height: 1, background: "color-mix(in srgb, var(--red) 18%, transparent)" }}
         />
       </div>
       {subtitle && (
@@ -3114,7 +3121,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
                 border: `1px solid ${noMatch ? "#ff3860" : "var(--red)"}`,
                 borderRadius: 8,
                 padding: "5px 8px 5px 12px",
-                boxShadow: `0 0 0 3px ${noMatch ? "rgba(255,56,96,0.1)" : "rgba(229,9,20,0.1)"}`,
+                boxShadow: `0 0 0 3px ${noMatch ? "rgba(255,56,96,0.1)" : "color-mix(in srgb, var(--red) 10%, transparent)"}`,
                 transition: "border-color 0.15s, box-shadow 0.15s",
               }}
             >
@@ -3350,7 +3357,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
               gap: 8,
               background: navOpen ? "var(--surface3)" : "var(--surface2)",
               border: `1px solid ${navOpen ? "var(--red)" : "var(--border)"}`,
-              boxShadow: navOpen ? "0 0 0 3px rgba(229,9,20,0.1)" : "none",
+              boxShadow: navOpen ? "0 0 0 3px color-mix(in srgb, var(--red) 10%, transparent)" : "none",
               borderRadius: 8,
               padding: "6px 14px",
               fontSize: 13,
@@ -3770,8 +3777,9 @@ export default function SettingsPage({
         <div
           style={{
             fontFamily: "var(--font-display)",
-            fontSize: 48,
-            letterSpacing: 1,
+            fontSize: 40,
+            fontWeight: 700,
+            letterSpacing: "-0.02em",
             marginBottom: 6,
           }}
         >
@@ -4320,7 +4328,7 @@ export default function SettingsPage({
                       marginTop: 1,
                       boxShadow:
                         introSkipMode === value
-                          ? "0 0 0 3px rgba(229,9,20,0.18)"
+                          ? "0 0 0 3px color-mix(in srgb, var(--red) 18%, transparent)"
                           : "none",
                       transition: "all 0.15s",
                       display: "flex",
@@ -4582,7 +4590,7 @@ export default function SettingsPage({
             <div
               style={{
                 padding: "22px 24px",
-                background: "rgba(229,9,20,0.03)",
+                background: "color-mix(in srgb, var(--danger) 3%, transparent)",
               }}
             >
               <div
@@ -4611,9 +4619,9 @@ export default function SettingsPage({
                         fontSize: 10,
                         fontWeight: 700,
                         letterSpacing: 1,
-                        color: "var(--red)",
-                        background: "rgba(229,9,20,0.12)",
-                        border: "1px solid rgba(229,9,20,0.25)",
+                        color: "var(--danger)",
+                        background: "color-mix(in srgb, var(--danger) 12%, transparent)",
+                        border: "1px solid color-mix(in srgb, var(--danger) 25%, transparent)",
                         padding: "2px 7px",
                         borderRadius: 4,
                         textTransform: "uppercase",
@@ -4639,13 +4647,13 @@ export default function SettingsPage({
                     onMouseEnter={() => setResetHovered(true)}
                     onMouseLeave={() => setResetHovered(false)}
                     style={{
-                      color: resetHovered ? "#fff" : "var(--red)",
+                      color: resetHovered ? "#fff" : "var(--danger)",
                       background: resetHovered
-                        ? "rgba(229,9,20,0.85)"
-                        : "rgba(229,9,20,0.08)",
+                        ? "color-mix(in srgb, var(--danger) 85%, transparent)"
+                        : "color-mix(in srgb, var(--danger) 8%, transparent)",
                       border: resetHovered
                         ? "1px solid transparent"
-                        : "1px solid rgba(229,9,20,0.3)",
+                        : "1px solid color-mix(in srgb, var(--danger) 30%, transparent)",
                       transition: "all 0.2s",
                     }}
                   >

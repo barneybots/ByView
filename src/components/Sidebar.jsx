@@ -1,18 +1,36 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { imgUrl } from "../utils/api";
+import { storage } from "../utils/storage";
 import { useSeasonalEvent } from "../components/seasonalEvents.jsx";
 import {
   StreambertLogo,
   HomeIcon,
   SearchIcon,
-  HistoryIcon,
+  LibraryIcon,
   FilmIcon,
   SettingsIcon,
   DownloadsQueueIcon,
   QuitIcon,
   BackIcon,
   HelpIcon,
+  SidebarToggleIcon,
 } from "./Icons";
+
+// ByView sidebar: wide by default (icon + label), collapsible to an icon rail.
+// The collapsed state lives on <html data-sidebar="collapsed"> so the
+// --sidebar width (and everything offset by it) follows in CSS.
+const COLLAPSED_KEY = "sidebarCollapsed";
+// Below this window width the sidebar always shows as the icon rail.
+const NARROW_QUERY = "(max-width: 940px)";
+
+function applyCollapsed(collapsed) {
+  if (collapsed) {
+    document.documentElement.setAttribute("data-sidebar", "collapsed");
+  } else {
+    document.documentElement.removeAttribute("data-sidebar");
+  }
+}
 
 export default function Sidebar({
   page,
@@ -26,13 +44,38 @@ export default function Sidebar({
   onBack,
   onShowShortcuts,
 }) {
+  const { t } = useTranslation();
   const [dragOver, setDragOver] = useState(null);
   const dragItem = useRef(null);
   const dragNode = useRef(null);
   const seasonalEvent = useSeasonalEvent();
 
+  const [collapsed, setCollapsed] = useState(() => !!storage.get(COLLAPSED_KEY));
+  const [narrow, setNarrow] = useState(
+    () => window.matchMedia?.(NARROW_QUERY).matches ?? false,
+  );
   const [tooltip, setTooltip] = useState(null); // { title, y }
   const [contextMenu, setContextMenu] = useState(null); // { item, x, y }
+
+  useEffect(() => {
+    const mq = window.matchMedia?.(NARROW_QUERY);
+    if (!mq) return;
+    const onChange = (e) => setNarrow(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    applyCollapsed(collapsed || narrow);
+  }, [collapsed, narrow]);
+
+  const toggleCollapsed = () => {
+    setTooltip(null);
+    setCollapsed((c) => {
+      storage.set(COLLAPSED_KEY, !c);
+      return !c;
+    });
+  };
 
   useEffect(() => {
     const close = () => setContextMenu(null);
@@ -91,7 +134,12 @@ export default function Sidebar({
     e.dataTransfer.dropEffect = "move";
   };
 
+  // Titles of saved items only need a floating tooltip when the rail is
+  // collapsed (or the window is narrow); in the wide sidebar the title is
+  // already written next to the poster.
   const handleMouseEnter = (e, title) => {
+    const label = e.currentTarget.querySelector(".saved-thumb-text");
+    if (label && label.offsetWidth > 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setTooltip({ title, y: rect.top + rect.height / 2 });
   };
@@ -101,48 +149,87 @@ export default function Sidebar({
   };
 
   return (
-    <div className="sidebar">
-      <div
-        className="sidebar-logo"
-        onClick={() => onNavigate("home")}
-        title="Streambert"
-        style={{ position: "relative" }}
-      >
-        <StreambertLogo />
-        {seasonalEvent && seasonalEvent.render()}
+    <aside className="sidebar">
+      <div className="sidebar-top">
+        <div
+          className="sidebar-logo"
+          onClick={() => onNavigate("home")}
+          title="ByView"
+        >
+          <span className="sidebar-logo-mark">
+            <StreambertLogo />
+            {seasonalEvent && seasonalEvent.render()}
+          </span>
+          <span className="sidebar-wordmark">ByView</span>
+        </div>
+        <button
+          className="sidebar-collapse"
+          onClick={toggleCollapsed}
+          hidden={narrow}
+          title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+          aria-label={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+        >
+          <SidebarToggleIcon />
+        </button>
       </div>
 
-      {canGoBack && (
-        <SideBtn onClick={onBack} icon={<BackIcon />} label="Back (Ctrl+Z)" />
-      )}
+      <button className="sidebar-search" onClick={onSearch}>
+        <SearchIcon />
+        <span className="sidebar-label">{t("sidebar.search")}</span>
+        <kbd>Ctrl F</kbd>
+        <span className="tooltip">{t("sidebar.search")} (Ctrl+F)</span>
+      </button>
 
-      <SideBtn onClick={onSearch} icon={<SearchIcon />} label="Search  (⌘F)" />
-      <SideBtn
-        active={page === "home"}
-        onClick={() => onNavigate("home")}
-        icon={<HomeIcon />}
-        label="Home"
-      />
-      <SideBtn
-        active={page === "history"}
-        onClick={() => onNavigate("history")}
-        icon={<HistoryIcon />}
-        label="Library & History"
-      />
-      <SideBtn
-        active={page === "downloads"}
-        onClick={() => onNavigate("downloads")}
-        icon={<DownloadsQueueIcon />}
-        label="Downloads"
-        badge={activeDownloads > 0 ? activeDownloads : null}
-      />
+      <nav className="sidebar-nav">
+        {canGoBack && (
+          <SideBtn
+            onClick={onBack}
+            icon={<BackIcon />}
+            label={t("sidebar.back")}
+            hint="Ctrl+Z"
+          />
+        )}
+        <SideBtn
+          active={page === "home"}
+          onClick={() => onNavigate("home")}
+          icon={<HomeIcon />}
+          label={t("sidebar.home")}
+        />
+        <SideBtn
+          active={page === "history"}
+          onClick={() => onNavigate("history")}
+          icon={<LibraryIcon />}
+          label={t("sidebar.library")}
+        />
+        <SideBtn
+          active={page === "downloads"}
+          onClick={() => onNavigate("downloads")}
+          icon={<DownloadsQueueIcon />}
+          label={t("sidebar.downloads")}
+          badge={activeDownloads > 0 ? activeDownloads : null}
+        />
+      </nav>
 
-      <div className="sidebar-sep" />
+      <div className="sidebar-section-title">
+        <span>{t("sidebar.myList")}</span>
+        {savedList.length > 0 && (
+          <span className="sidebar-count">{savedList.length}</span>
+        )}
+      </div>
 
       <div className="sidebar-saved">
+        {savedList.length === 0 && (
+          <div className="sidebar-empty">{t("sidebar.emptyList")}</div>
+        )}
         {savedList.map((item, index) => {
           const key = `${item.media_type}_${item.id}`;
           const title = item.title || item.name;
+          const year = (item.release_date || item.first_air_date || "").slice(
+            0,
+            4,
+          );
+          const kind =
+            item.media_type === "tv" ? t("common.series") : t("common.movie");
           return (
             <div
               key={key}
@@ -159,29 +246,24 @@ export default function Sidebar({
               onContextMenu={(e) => handleContextMenu(e, item)}
               onMouseEnter={(e) => handleMouseEnter(e, title)}
               onMouseLeave={handleMouseLeave}
-              style={{ cursor: "grab", position: "relative" }}
+              style={{ cursor: "grab" }}
             >
-              {item.poster_path ? (
-                <img src={imgUrl(item.poster_path, "w200")} alt={title} />
-              ) : (
-                <div className="no-img">
-                  <FilmIcon />
-                </div>
-              )}
-              {dragOver === index && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 3,
-                    background: "var(--accent, #e50914)",
-                    borderRadius: 2,
-                    pointerEvents: "none",
-                  }}
-                />
-              )}
+              <span className="saved-thumb-img">
+                {item.poster_path ? (
+                  <img src={imgUrl(item.poster_path, "w200")} alt={title} />
+                ) : (
+                  <span className="no-img">
+                    <FilmIcon />
+                  </span>
+                )}
+              </span>
+              <span className="saved-thumb-text">
+                <span className="saved-thumb-title">{title}</span>
+                <span className="saved-thumb-meta">
+                  {year ? `${year} · ${kind}` : kind}
+                </span>
+              </span>
+              {dragOver === index && <span className="saved-thumb-drop" />}
             </div>
           );
         })}
@@ -211,7 +293,7 @@ export default function Sidebar({
               setContextMenu(null);
             }}
           >
-            Remove
+            {t("sidebar.remove")}
           </div>
         </div>
       )}
@@ -220,58 +302,40 @@ export default function Sidebar({
         <SideBtn
           onClick={onShowShortcuts}
           icon={<HelpIcon />}
-          label="Help & Shortcuts (?)"
+          label={t("sidebar.help")}
+          hint="?"
         />
         <SideBtn
           active={page === "settings"}
           onClick={() => onNavigate("settings")}
           icon={<SettingsIcon />}
-          label="Settings"
+          label={t("sidebar.settings")}
         />
-        <button
-          className="sidebar-btn"
+        <SideBtn
+          className="sidebar-btn--quit"
           onClick={() => window.electron?.quitApp?.()}
-          title="Quit App"
-          style={{ color: "#e53e3e", marginTop: 4 }}
-        >
-          <QuitIcon />
-          <span className="tooltip">Quit App</span>
-        </button>
+          icon={<QuitIcon />}
+          label={t("sidebar.quit")}
+        />
       </div>
-    </div>
+    </aside>
   );
 }
 
-function SideBtn({ active, onClick, icon, label, badge }) {
+function SideBtn({ active, onClick, icon, label, hint, badge, className }) {
   return (
     <button
-      className={`sidebar-btn ${active ? "active" : ""}`}
+      className={`sidebar-btn${active ? " active" : ""}${className ? ` ${className}` : ""}`}
       onClick={onClick}
-      style={{ position: "relative" }}
     >
       {icon}
-      <span className="tooltip">{label}</span>
-      {badge && (
-        <span
-          style={{
-            position: "absolute",
-            top: 4,
-            right: 4,
-            minWidth: 16,
-            height: 16,
-            borderRadius: 8,
-            background: "var(--red)",
-            color: "white",
-            fontSize: 10,
-            fontWeight: 700,
-            lineHeight: "16px",
-            textAlign: "center",
-            padding: "0 4px",
-          }}
-        >
-          {badge}
-        </span>
-      )}
+      <span className="sidebar-label">{label}</span>
+      {hint && <kbd className="sidebar-hint">{hint}</kbd>}
+      {badge && <span className="sidebar-badge">{badge}</span>}
+      <span className="tooltip">
+        {label}
+        {hint ? ` (${hint})` : ""}
+      </span>
     </button>
   );
 }

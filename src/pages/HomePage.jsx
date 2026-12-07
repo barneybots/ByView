@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import MediaCard from "../components/MediaCard";
 import TrendingCarousel from "../components/TrendingCarousel";
+import ShelfRow from "../components/ShelfRow";
 import { PlayIcon, StarIcon } from "../components/Icons";
 import { imgUrl, tmdbFetch } from "../utils/api";
 import { useRatings, getRatingForItem } from "../utils/useRatings";
@@ -49,7 +50,23 @@ export default function HomePage({
   apiKey,
 }) {
   const { t } = useTranslation();
-  const hero = trending[0];
+
+  // ── Spotlight: rotates through the top trending movies that have a backdrop
+  const heroItems = useMemo(
+    () => trending.filter((i) => i.backdrop_path).slice(0, 5),
+    [trending],
+  );
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  useEffect(() => {
+    if (heroItems.length < 2 || heroPaused) return;
+    const id = setInterval(
+      () => setHeroIndex((i) => (i + 1) % heroItems.length),
+      9000,
+    );
+    return () => clearInterval(id);
+  }, [heroItems.length, heroPaused]);
+  const hero = heroItems[heroIndex % Math.max(heroItems.length, 1)] || trending[0];
 
   const [recommendedItems, setRecommendedItems] = useState([]);
   const [topRatedItems, setTopRatedItems] = useState([]);
@@ -246,24 +263,31 @@ export default function HomePage({
         </div>
       )}
 
-      {/* ── Hero (always first) ── */}
+      {/* ── Hero / spotlight (always first) ── */}
       {!loading && hero && (
-        <div className="hero">
+        <div
+          className="hero"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+        >
           <div
+            key={hero.id}
             className="hero-bg"
             style={{
               backgroundImage: `url(${imgUrl(hero.backdrop_path, "original")})`,
             }}
           />
           <div className="hero-gradient" />
-          <div className="hero-content">
+          <div className="hero-content" key={`c${hero.id}`}>
             <div className="hero-type">{t("home.heroType")}</div>
             <div className="hero-title">{hero.title || hero.name}</div>
             <div className="hero-meta">
-              <span className="hero-rating">
-                <StarIcon /> {hero.vote_average?.toFixed(1)}
-              </span>
-              <span>{hero.release_date?.slice(0, 4)}</span>
+              {hero.vote_average > 0 && (
+                <span className="hero-rating">
+                  <StarIcon /> {hero.vote_average?.toFixed(1)}
+                </span>
+              )}
+              {hero.release_date && <span>{hero.release_date.slice(0, 4)}</span>}
             </div>
             <div className="hero-overview">{hero.overview}</div>
             <div className="hero-actions">
@@ -281,6 +305,19 @@ export default function HomePage({
               </button>
             </div>
           </div>
+          {heroItems.length > 1 && (
+            <div className="hero-dots">
+              {heroItems.map((item, i) => (
+                <button
+                  key={item.id}
+                  className={`hero-dot${i === heroIndex ? " hero-dot--active" : ""}`}
+                  onClick={() => setHeroIndex(i)}
+                  aria-label={t("home.spotlight", { n: i + 1 })}
+                  title={item.title || item.name}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -290,6 +327,32 @@ export default function HomePage({
 
         if (id === "continue") {
           if (inProgress.length === 0) return null;
+          const continueCards = inProgress.map((item) => {
+            const pk =
+              item.media_type === "movie"
+                ? `movie_${item.id}`
+                : `tv_${item.id}_s${item.season}e${item.episode}`;
+            const r = getRating(item);
+            return (
+              <MediaCard
+                key={`${item.media_type}_${item.id}`}
+                item={item}
+                onClick={() => onSelect(item)}
+                progress={progress[pk] || 0}
+                watched={watched}
+                onMarkWatched={onMarkWatched}
+                onMarkUnwatched={onMarkUnwatched}
+                ageRating={r.cert}
+                restricted={itemRestricted(item)}
+              />
+            );
+          });
+          if (viewMode !== "list")
+            return (
+              <ShelfRow key="continue" title={t("home.rows.continue")}>
+                {continueCards}
+              </ShelfRow>
+            );
           return (
             <div key="continue" className="section">
               <div className="section-title">{t("home.rows.continue")}</div>
@@ -361,8 +424,36 @@ export default function HomePage({
           );
         };
 
+        // Render a section as a horizontal shelf (ByView default)
+        const renderShelf = (key, title, items) => {
+          if (!items || items.length === 0) return null;
+          return (
+            <ShelfRow key={key} title={title}>
+              {items.map((item) => {
+                const type = item.media_type === "tv" ? "tv" : "movie";
+                const rd = enrichedRatingsMap[`${type}_${item.id}`] || {};
+                return (
+                  <MediaCard
+                    key={`${item.media_type}_${item.id}`}
+                    item={item}
+                    onClick={() => onSelect(item)}
+                    progress={0}
+                    watched={watched}
+                    onMarkWatched={onMarkWatched}
+                    onMarkUnwatched={onMarkUnwatched}
+                    ageRating={rd.cert}
+                    restricted={rd.restricted}
+                  />
+                );
+              })}
+            </ShelfRow>
+          );
+        };
+
         if (id === "recommended") {
           if (filteredRecommendedItems.length === 0) return null;
+          if (viewMode === "shelf")
+            return renderShelf("recommended", t("home.rows.recommended"), filteredRecommendedItems);
           if (viewMode === "list")
             return renderList(
               "recommended",
@@ -383,6 +474,8 @@ export default function HomePage({
 
         if (id === "trendingMovies") {
           if (trendingMovieItems.length === 0) return null;
+          if (viewMode === "shelf")
+            return renderShelf("trendingMovies", t("home.rows.trendingMovies"), trendingMovieItems);
           if (viewMode === "list")
             return renderList(
               "trendingMovies",
@@ -403,6 +496,8 @@ export default function HomePage({
 
         if (id === "trendingTV") {
           if (trendingTVItems.length === 0) return null;
+          if (viewMode === "shelf")
+            return renderShelf("trendingTV", t("home.rows.trendingTV"), trendingTVItems);
           if (viewMode === "list")
             return renderList(
               "trendingTV",
@@ -423,6 +518,8 @@ export default function HomePage({
 
         if (id === "topRated") {
           if (topRatedItems.length === 0) return null;
+          if (viewMode === "shelf")
+            return renderShelf("topRated", t("home.rows.topRated"), topRatedItems);
           if (viewMode === "list")
             return renderList("topRated", t("home.rows.topRated"), null, topRatedItems);
           return (

@@ -40,9 +40,9 @@ export function saveHomeLayout(order, visible) {
   storage.set("homeRowVisible", visible);
 }
 
-/** "carousel" (default) | "list" */
+/** "shelf" (ByView default) | "carousel" | "list" */
 export function loadHomeViewMode() {
-  return storage.get("homeViewMode") || "carousel";
+  return storage.get("homeViewMode") || "shelf";
 }
 
 export function saveHomeViewMode(mode) {

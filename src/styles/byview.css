@@ -1,0 +1,1152 @@
+/* ByView visual layer ──────────────────────────────────────────────────────
+   Loaded after global.css (upstream Streambert styles) and overrides it.
+   Keeping ByView's look in its own file lets upstream fixes to global.css
+   merge without conflicts. Accent colour = var(--red) / var(--red2), which
+   the accent picker in Settings rewrites at runtime. */
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+html,
+body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--red) 45%, transparent);
+    color: #fff;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--text) 14%, transparent);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--red) 70%, transparent);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+:focus-visible {
+    outline: 2px solid var(--red2);
+    outline-offset: 2px;
+}
+
+/* ── Main area: soft violet glow behind the content ───────────────────────── */
+.main {
+    background:
+        radial-gradient(
+            1100px 560px at 90% -12%,
+            color-mix(in srgb, var(--red) 11%, transparent),
+            transparent 70%
+        ),
+        radial-gradient(
+            700px 420px at -8% 108%,
+            color-mix(in srgb, var(--red) 6%, transparent),
+            transparent 70%
+        ),
+        var(--bg);
+    transition: margin-left 0.22s ease;
+}
+
+/* ── Sidebar (wide) ───────────────────────────────────────────────────────── */
+.sidebar {
+    width: var(--sidebar);
+    align-items: stretch;
+    padding: 14px 12px 12px;
+    gap: 2px;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--surface) 88%, var(--red) 12%) 0%,
+        var(--surface) 34%,
+        var(--surface) 100%
+    );
+    border-right: 1px solid var(--border);
+    transition: width 0.22s ease;
+    overflow: visible;
+}
+
+.sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 12px 4px;
+    flex-shrink: 0;
+}
+
+.sidebar-logo {
+    width: auto;
+    height: 38px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sidebar-logo-mark {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.sidebar-logo img {
+    filter: drop-shadow(
+        0 4px 14px color-mix(in srgb, var(--red) 55%, transparent)
+    );
+}
+
+.sidebar-logo:hover img {
+    filter: drop-shadow(
+        0 4px 20px color-mix(in srgb, var(--red) 85%, transparent)
+    );
+}
+
+.sidebar-wordmark {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+}
+
+.sidebar-collapse {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+
+.sidebar-collapse svg {
+    width: 17px;
+    height: 17px;
+}
+
+.sidebar-collapse:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+}
+
+.sidebar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    margin: 0 0 12px;
+    padding: 0 10px 0 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--text) 4%, var(--surface2));
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        border-color 0.15s,
+        color 0.15s,
+        background 0.15s;
+}
+
+.sidebar-search svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.sidebar-search:hover {
+    border-color: color-mix(in srgb, var(--red) 55%, transparent);
+    color: var(--text2);
+    background: var(--surface3);
+}
+
+.sidebar-search kbd,
+.sidebar-hint {
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    white-space: nowrap;
+}
+
+.sidebar-hint {
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.sidebar-btn:hover .sidebar-hint {
+    opacity: 1;
+}
+
+.sidebar-search .tooltip {
+    display: none;
+}
+
+.sidebar-label {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.sidebar-btn {
+    width: 100%;
+    height: 40px;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    box-shadow: none;
+    transition:
+        background 0.15s,
+        color 0.15s,
+        box-shadow 0.15s;
+}
+
+.sidebar-btn svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.sidebar-btn:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    box-shadow: none;
+}
+
+.sidebar-btn.active {
+    color: var(--text);
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--red) 24%, transparent),
+        color-mix(in srgb, var(--red) 6%, transparent)
+    );
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 32%, transparent);
+}
+
+.sidebar-btn.active::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--red2);
+    box-shadow: 0 0 12px var(--red);
+}
+
+.sidebar-btn.active svg {
+    color: var(--red2);
+}
+
+.sidebar-btn .tooltip {
+    display: none;
+}
+
+.sidebar-badge {
+    min-width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    padding: 0 6px;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--red) 60%, transparent);
+}
+
+.sidebar-btn--quit:hover {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.sidebar-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0 6px;
+    padding: 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    flex-shrink: 0;
+}
+
+.sidebar-count {
+    background: var(--surface3);
+    color: var(--text2);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    letter-spacing: 0;
+}
+
+.sidebar-sep {
+    display: none;
+}
+
+.sidebar-saved {
+    align-items: stretch;
+    gap: 2px;
+    padding: 2px 4px;
+    margin: 0 -4px;
+    width: auto;
+}
+
+.saved-thumb {
+    width: auto;
+    height: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.15s;
+}
+
+.saved-thumb:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    border-color: transparent;
+    transform: none;
+    box-shadow: none;
+}
+
+.saved-thumb-img {
+    display: block;
+    width: 32px;
+    height: 46px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--surface3);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.saved-thumb .saved-thumb-img img {
+    border-radius: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.saved-thumb-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.saved-thumb-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.saved-thumb-meta {
+    font-size: 11.5px;
+    color: var(--text3);
+    white-space: nowrap;
+}
+
+.saved-thumb.drag-over {
+    outline: none;
+    background: color-mix(in srgb, var(--red) 10%, transparent);
+}
+
+.saved-thumb-drop {
+    position: absolute;
+    top: 0;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--red2);
+    pointer-events: none;
+}
+
+.saved-thumb-tooltip {
+    left: calc(var(--sidebar) + 6px);
+}
+
+.sidebar-empty {
+    margin: 2px 4px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text3);
+}
+
+.sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar-context-menu {
+    border-radius: 10px;
+}
+
+/* ── Sidebar (collapsed rail; also forced on narrow windows) ──────────────── */
+html[data-sidebar="collapsed"] {
+    --sidebar: 76px;
+}
+
+html[data-sidebar="collapsed"] .sidebar {
+    padding: 14px 10px 12px;
+    align-items: center;
+}
+
+html[data-sidebar="collapsed"] .sidebar-top {
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 0 10px;
+}
+
+html[data-sidebar="collapsed"] .sidebar-wordmark,
+html[data-sidebar="collapsed"] .sidebar-label,
+html[data-sidebar="collapsed"] .sidebar-search kbd,
+html[data-sidebar="collapsed"] .sidebar-hint,
+html[data-sidebar="collapsed"] .sidebar-section-title > span:first-child,
+html[data-sidebar="collapsed"] .saved-thumb-text,
+html[data-sidebar="collapsed"] .sidebar-empty {
+    display: none;
+}
+
+html[data-sidebar="collapsed"] .sidebar-search,
+html[data-sidebar="collapsed"] .sidebar-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+}
+
+html[data-sidebar="collapsed"] .sidebar-search .tooltip,
+html[data-sidebar="collapsed"] .sidebar-btn .tooltip {
+    display: block;
+}
+
+/* the search button is not a .sidebar-btn, so give its tooltip the same look */
+html[data-sidebar="collapsed"] .sidebar-search .tooltip {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--surface3);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    border: 1px solid var(--border);
+    z-index: 200;
+}
+
+html[data-sidebar="collapsed"] .sidebar-search:hover .tooltip {
+    opacity: 1;
+}
+
+html[data-sidebar="collapsed"] .sidebar-search svg {
+    margin: 0;
+}
+
+.sidebar-saved::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar-saved::-webkit-scrollbar-thumb {
+    border-width: 1px;
+}
+
+html[data-sidebar="collapsed"] .sidebar-btn.active::before {
+    left: -10px;
+}
+
+html[data-sidebar="collapsed"] .sidebar-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    font-size: 10px;
+    padding: 0 4px;
+}
+
+html[data-sidebar="collapsed"] .sidebar-nav,
+html[data-sidebar="collapsed"] .sidebar-bottom {
+    align-items: center;
+    width: 100%;
+}
+
+html[data-sidebar="collapsed"] .sidebar-section-title {
+    justify-content: center;
+    padding: 0;
+    margin: 16px 0 6px;
+}
+
+html[data-sidebar="collapsed"] .sidebar-saved {
+    align-items: center;
+    margin: 0;
+    padding: 2px 0;
+    width: 100%;
+}
+
+html[data-sidebar="collapsed"] .saved-thumb {
+    padding: 4px;
+}
+
+html[data-sidebar="collapsed"] .saved-thumb-img {
+    width: 40px;
+    height: 58px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.btn {
+    border-radius: 10px;
+    letter-spacing: 0;
+    padding: 11px 22px;
+}
+
+.btn-primary {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--red) 80%, #000) 0%,
+        var(--red) 100%
+    );
+    color: #fff;
+    box-shadow:
+        0 8px 22px -8px color-mix(in srgb, var(--red) 75%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--red) 88%, #000) 0%,
+        var(--red2) 100%
+    );
+    box-shadow:
+        0 10px 28px -8px color-mix(in srgb, var(--red) 90%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+    backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+    background: color-mix(in srgb, var(--text) 14%, transparent);
+    border-color: color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+.btn-ghost:hover {
+    border-color: color-mix(in srgb, var(--red) 50%, transparent);
+}
+
+/* ── Section titles ───────────────────────────────────────────────────────── */
+.section-title {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.section-title::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, var(--red2), var(--red));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--red) 60%, transparent);
+}
+
+.section-title::after {
+    background: linear-gradient(
+        90deg,
+        var(--border),
+        transparent
+    );
+}
+
+/* Titles that used the condensed display font need weight + tighter spacing */
+.library-title,
+.dl-page__title,
+.apikey-title {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-size: 40px;
+}
+
+.empty-state h3 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: 22px;
+}
+
+.carousel-info__title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-size: 14px;
+}
+
+.dl-card__pct,
+.cast-person-photo--fallback {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ── Home spotlight ───────────────────────────────────────────────────────── */
+.hero {
+    height: clamp(420px, 64vh, 640px);
+    background: transparent;
+    /* fade the bottom into the page instead of ending on a hard edge */
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+}
+
+.hero-bg {
+    background-position: center 22%;
+    transform-origin: 70% 30%;
+    animation:
+        byHeroFade 0.9s ease both,
+        byKenBurns 16s ease-out both;
+}
+
+.hero-bg::after {
+    background: linear-gradient(
+        120deg,
+        color-mix(in srgb, var(--red) 22%, transparent) 0%,
+        transparent 55%
+    ),
+    color-mix(in srgb, var(--bg) 25%, transparent);
+}
+
+.hero-gradient {
+    background:
+        linear-gradient(
+            to right,
+            var(--bg) 0%,
+            color-mix(in srgb, var(--bg) 88%, transparent) 20%,
+            color-mix(in srgb, var(--bg) 35%, transparent) 48%,
+            transparent 72%
+        ),
+        linear-gradient(
+            to top,
+            var(--bg) 0%,
+            color-mix(in srgb, var(--bg) 70%, transparent) 16%,
+            transparent 48%
+        );
+}
+
+.hero-content {
+    padding: 0 48px 64px;
+    max-width: 660px;
+    animation: byFadeUp 0.6s 0.1s ease both;
+}
+
+.hero-type,
+.detail-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--red) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
+    color: var(--red2);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 14px;
+    backdrop-filter: blur(8px);
+}
+
+.hero-title {
+    font-weight: 700;
+    font-size: clamp(36px, 4.4vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-shadow: 0 4px 32px rgba(0, 0, 0, 0.55);
+}
+
+.hero-meta {
+    font-weight: 500;
+}
+
+.hero-overview {
+    font-size: 14.5px;
+    line-height: 1.65;
+    max-width: 560px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+
+.hero-dots {
+    position: absolute;
+    right: 48px;
+    bottom: 72px;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+}
+
+.hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: color-mix(in srgb, var(--text) 30%, transparent);
+    transition:
+        width 0.3s ease,
+        background 0.3s ease;
+}
+
+.hero-dot:hover {
+    background: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.hero-dot--active,
+.hero-dot--active:hover {
+    width: 28px;
+    background: var(--red2);
+    box-shadow: 0 0 12px var(--red);
+}
+
+@keyframes byHeroFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes byKenBurns {
+    from {
+        transform: scale(1.08);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes byFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Shelves (home rows) ──────────────────────────────────────────────────── */
+.shelf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.shelf-head .section-title {
+    margin-bottom: 0;
+    flex: 1;
+}
+
+.shelf-arrows {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.shelf-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s,
+        border-color 0.15s,
+        opacity 0.15s;
+}
+
+.shelf-arrow:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface3);
+    border-color: color-mix(in srgb, var(--red) 55%, transparent);
+}
+
+.shelf-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.shelf-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    padding: 10px 4px 16px;
+    margin: 0 -4px;
+    scrollbar-width: none;
+}
+
+.shelf-track::-webkit-scrollbar {
+    display: none;
+}
+
+.shelf-track > .card {
+    flex: 0 0 168px;
+    scroll-snap-align: start;
+}
+
+body.compact-mode .shelf-track > .card {
+    flex-basis: 120px;
+}
+
+.shelf-track--fade-end {
+    mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent);
+}
+
+.shelf-track--fade-start {
+    mask-image: linear-gradient(to right, transparent, #000 72px);
+}
+
+.shelf-track--fade-start.shelf-track--fade-end {
+    mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 72px,
+        #000 calc(100% - 72px),
+        transparent
+    );
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.card {
+    border-radius: 14px;
+    background: var(--surface2);
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    transition:
+        transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--red) 60%, transparent);
+    box-shadow:
+        0 16px 32px -14px color-mix(in srgb, var(--red) 60%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--red) 35%, transparent);
+}
+
+.card-poster img {
+    transition: transform 0.5s ease;
+}
+
+.card:hover .card-poster img {
+    transform: scale(1.05);
+}
+
+.card-overlay {
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--bg) 85%, transparent) 0%,
+        color-mix(in srgb, var(--red) 12%, transparent) 60%,
+        transparent 100%
+    );
+}
+
+.card-play {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--red) 80%, #000),
+        var(--red)
+    );
+    box-shadow: 0 8px 24px -4px color-mix(in srgb, var(--red) 75%, transparent);
+    transform: scale(0.85);
+    transition: transform 0.25s ease;
+}
+
+.card:hover .card-play {
+    transform: scale(1);
+}
+
+.card-info {
+    padding: 10px 12px 12px;
+}
+
+.card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.card-badge:not(.card-badge--anime):not(.card-badge--unreleased) {
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+    color: var(--text);
+    backdrop-filter: blur(6px);
+}
+
+.card-badge {
+    border-radius: 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+}
+
+.card-age-badge {
+    border-radius: 6px;
+    backdrop-filter: blur(6px);
+}
+
+.card-age-badge--restricted {
+    background: color-mix(in srgb, var(--danger) 82%, transparent);
+    border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+}
+
+.card-progress {
+    height: 4px;
+}
+
+.card-progress-fill {
+    background: linear-gradient(90deg, var(--red), var(--red2));
+    box-shadow: 0 0 10px var(--red);
+}
+
+/* ── Carousel (optional home style) ───────────────────────────────────────── */
+.carousel-poster-wrap {
+    border-radius: 14px;
+}
+
+.carousel-item--active .carousel-poster-wrap {
+    box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--red) 55%, transparent),
+        0 18px 44px -10px color-mix(in srgb, var(--red) 55%, transparent);
+}
+
+/* ── Detail pages (movie / series) ────────────────────────────────────────── */
+.detail-hero {
+    min-height: 460px;
+}
+
+.detail-bg::after {
+    background:
+        linear-gradient(
+            120deg,
+            color-mix(in srgb, var(--red) 20%, transparent) 0%,
+            transparent 55%
+        ),
+        color-mix(in srgb, var(--bg) 40%, transparent);
+}
+
+.detail-content {
+    padding: 64px 48px 40px;
+    gap: 36px;
+}
+
+.detail-poster {
+    width: 210px;
+    border-radius: 16px;
+    border: none;
+    box-shadow:
+        0 26px 60px -20px color-mix(in srgb, var(--red) 60%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.detail-title {
+    font-weight: 700;
+    font-size: clamp(34px, 4vw, 54px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-shadow: 0 4px 32px rgba(0, 0, 0, 0.5);
+}
+
+.detail-meta {
+    font-weight: 500;
+}
+
+.detail-overview {
+    font-size: 14.5px;
+    line-height: 1.7;
+}
+
+.genre-tag {
+    padding: 4px 11px;
+    font-size: 11.5px;
+    background: color-mix(in srgb, var(--red) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
+    color: var(--text);
+    backdrop-filter: blur(6px);
+}
+
+/* ── Seasons and episodes ─────────────────────────────────────────────────── */
+.season-btn {
+    border-radius: 999px;
+    background: var(--surface2);
+}
+
+.season-btn.active {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--red) 80%, #000),
+        var(--red)
+    );
+    border-color: transparent;
+    box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--red) 75%, transparent);
+}
+
+.episode-card {
+    border-radius: 14px;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.episode-card:hover {
+    border-color: color-mix(in srgb, var(--red) 55%, transparent);
+    background: var(--surface3);
+    transform: translateY(-2px);
+}
+
+.episode-card.playing {
+    border-color: var(--red);
+    background: color-mix(in srgb, var(--red) 14%, var(--surface2));
+}
+
+.player-wrap {
+    border-radius: 14px;
+    box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--red) 45%, transparent);
+}
+
+/* ── Search, setup and toasts ─────────────────────────────────────────────── */
+.modal-overlay {
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(10px);
+}
+
+.search-box {
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--red) 28%, var(--border));
+    box-shadow:
+        0 30px 80px -20px color-mix(in srgb, var(--red) 35%, transparent),
+        0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.search-input-wrap svg {
+    color: var(--red2);
+}
+
+.apikey-modal {
+    background:
+        radial-gradient(
+            700px 420px at 50% 0%,
+            color-mix(in srgb, var(--red) 22%, transparent),
+            transparent 70%
+        ),
+        var(--bg);
+}
+
+.apikey-box {
+    border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--red) 22%, var(--border));
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--red) 50%, transparent);
+}
+
+.apikey-logo {
+    filter: drop-shadow(
+        0 10px 28px color-mix(in srgb, var(--red) 65%, transparent)
+    );
+}
+
+.toast {
+    border-radius: 12px;
+    border-left: 3px solid var(--red);
+}
+
+.spinner {
+    border-top-color: var(--red2);
+}
+
+.sidebar-collapse[hidden] {
+    display: none;
+}

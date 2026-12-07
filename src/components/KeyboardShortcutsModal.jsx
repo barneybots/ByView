@@ -61,7 +61,8 @@ export default function KeyboardShortcutsModal({ onClose }) {
             style={{
               fontFamily: "var(--font-display)",
               fontSize: 22,
-              letterSpacing: 1,
+              fontWeight: 700,
+              letterSpacing: "-0.02em",
               color: "var(--text)",
             }}
           >

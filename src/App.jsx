@@ -92,7 +92,7 @@ export default function App() {
   // Computed once here and passed as a prop to MoviePage / TVPage so neither
   // page needs to touch storage.  Refreshed via "streambert:player-settings-changed".
   const readPlayerSettings = () => {
-    const accentId = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red";
+    const accentId = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "violet";
     const inPlayer = storage.get(STORAGE_KEYS.ACCENT_IN_PLAYER) !== false; // default true
     const accentHex = inPlayer
       ? (ACCENT_PRESETS.find((p) => p.id === accentId)?.color ?? null)
@@ -630,7 +630,7 @@ export default function App() {
   }, [page, selected, watchingEpisode, discordSettings]);
   useEffect(() => {
     // Accent colour
-    const accent = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red";
+    const accent = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "violet";
     applyAccentColor(accent);
     // Theme
     const theme = storage.get(STORAGE_KEYS.THEME) || "dark";
@@ -1182,7 +1182,7 @@ export default function App() {
               left: 0,
               right: 0,
               zIndex: 9999,
-              background: "rgba(229,9,20,0.92)",
+              background: "color-mix(in srgb, var(--red) 92%, transparent)",
               backdropFilter: "blur(8px)",
               display: "flex",
               alignItems: "center",
