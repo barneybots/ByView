@@ -1,0 +1,159 @@
+name: Sync com o Streambert
+
+# Every day, brings in what changed in Streambert (truelockmc/streambert),
+# mainly fixes for video sources that moved to a new address. When the merge
+# is clean and the app still builds, it bumps ByView's patch version, tags it
+# and calls the release workflow, so the app's updater offers the new version
+# to everyone. When the merge conflicts with ByView's own changes, it opens an
+# issue instead and changes nothing.
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # 06:17 in Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/truelockmc/streambert.git
+  UPSTREAM_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      notes: ${{ steps.merge.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch --no-tags upstream "$UPSTREAM_BRANCH"
+          if git merge-base --is-ancestor "upstream/$UPSTREAM_BRANCH" HEAD; then
+            echo "Nothing new upstream."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge upstream
+        id: merge
+        if: steps.fetch.outputs.new == 'true'
+        run: |
+          UP="upstream/$UPSTREAM_BRANCH"
+          SHORT=$(git rev-parse --short "$UP")
+          {
+            echo "notes<<BYVIEW_EOF"
+            echo "Correções trazidas do Streambert (até $SHORT):"
+            echo
+            git log --no-merges --format='- %s' "HEAD..$UP" | head -40
+            echo "BYVIEW_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+          git show HEAD:package.json > "$RUNNER_TEMP/ours-package.json"
+
+          if ! git merge --no-ff --no-commit "$UP"; then
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            OTHER=$(echo "$CONFLICTS" | grep -vxE 'package\.json|package-lock\.json' || true)
+            if [ -n "$OTHER" ]; then
+              git merge --abort
+              echo "conflict=true" >> "$GITHUB_OUTPUT"
+              {
+                echo "files<<BYVIEW_EOF"
+                echo "$CONFLICTS"
+                echo "BYVIEW_EOF"
+              } >> "$GITHUB_OUTPUT"
+              echo "Conflicts in: $CONFLICTS"
+              exit 0
+            fi
+            # Only package.json / package-lock.json conflicted: take upstream's
+            # package.json, put ByView's identity back and rebuild the lockfile.
+            if echo "$CONFLICTS" | grep -qx 'package\.json'; then
+              git show "$UP:package.json" > "$RUNNER_TEMP/theirs-package.json"
+              node scripts/byview-package.cjs "$RUNNER_TEMP/ours-package.json" "$RUNNER_TEMP/theirs-package.json" package.json
+              git add package.json
+            fi
+            if echo "$CONFLICTS" | grep -qx 'package-lock\.json'; then
+              git checkout --theirs package-lock.json
+            fi
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            git add package.json package-lock.json
+          fi
+
+          # Workflow files stay ByView's: upstream's release workflows don't
+          # apply here, and the Actions token can't push workflow changes.
+          for f in $(git diff --cached --name-only HEAD -- .github/workflows); do
+            if git cat-file -e "HEAD:$f" 2>/dev/null; then
+              git checkout HEAD -- "$f"
+            else
+              git rm --cached --quiet -f "$f"
+              rm -f "$f"
+            fi
+          done
+
+          git commit --no-edit -m "Sync com o Streambert ($SHORT)"
+          echo "conflict=false" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue about the conflict
+        if: steps.merge.outputs.conflict == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ steps.merge.outputs.files }}
+        run: |
+          TITLE="Sync com o Streambert precisa de ajuda manual"
+          if gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "An issue is already open."
+            exit 0
+          fi
+          BODY=$(printf '%s\n\n%s\n\n```\n%s\n```\n\n%s\n\n```bash\n%s\n```\n' \
+            "O Streambert mudou arquivos que o ByView também mudou, então o sync automático parou." \
+            "Arquivos em conflito:" \
+            "$FILES" \
+            "Pra resolver no PC (ou pedir pro Claude):" \
+            "git fetch upstream && git merge upstream/main")
+          gh issue create --title "$TITLE" --body "$BODY"
+
+      - name: Check that the app still builds
+        if: steps.merge.outputs.conflict == 'false'
+        run: |
+          npm ci
+          npx vite build
+
+      - name: Bump version, tag and push
+        id: release
+        if: steps.merge.outputs.conflict == 'false'
+        run: |
+          npm version patch --no-git-tag-version
+          VERSION=$(node -p "require('./package.json').version")
+          git commit -am "ByView $VERSION"
+          git tag "v$VERSION"
+          git push --atomic origin main "v$VERSION"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      ref: ${{ needs.sync.outputs.tag }}
+      notes: ${{ needs.sync.outputs.notes }}
+    permissions:
+      contents: write

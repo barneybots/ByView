@@ -1,0 +1,74 @@
+name: Release (Windows)
+
+# Builds the Windows installer and publishes it as a GitHub release. The app's
+# updater reads the latest release of brand.json's repo, so every release here
+# reaches everyone who has ByView installed.
+#
+# Runs when:
+# - the daily upstream sync merged something new (it calls this workflow);
+# - a "v*" tag is pushed by hand (git tag v1.0.5 && git push origin v1.0.5);
+# - someone clicks "Run workflow" in the Actions tab.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build
+        type: string
+        required: true
+      notes:
+        description: Release notes
+        type: string
+        default: ""
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build installer
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          SHA=$(git rev-parse HEAD)
+          if [ -z "$NOTES" ]; then
+            NOTES="ByView $VERSION"
+          fi
+          shopt -s nullglob
+          ASSETS=(dist/*.exe dist/*.exe.blockmap dist/latest.yml)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "ByView $VERSION" --notes "$NOTES" --target "$SHA"
+          fi
