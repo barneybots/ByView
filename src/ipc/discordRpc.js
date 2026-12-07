@@ -10,7 +10,9 @@
 const net = require("net");
 const path = require("path");
 
-const CLIENT_ID = "1522558650076627076";
+// ByView needs its own Discord application (Developer Portal). Its id lives
+// in brand.json; while it is empty, Rich Presence never connects.
+const CLIENT_ID = require("../../brand.json").discordClientId || "";
 
 const MIN_SEND_INTERVAL_MS = 15000;
 // How long to wait before retrying a failed/absent Discord connection.
@@ -216,7 +218,7 @@ function flush() {
 // ── Public API ────────────────────────────────────────────────────────────
 
 function setEnabled(next) {
-  next = !!next;
+  next = !!next && !!CLIENT_ID;
   if (next === enabled) return;
   enabled = next;
   if (enabled) {

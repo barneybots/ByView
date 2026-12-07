@@ -1,10 +1,10 @@
 {
-  "name": "streambert",
-  "version": "2.7.0",
-  "description": "Streambert Desktop App",
+  "name": "byview",
+  "version": "1.0.0",
+  "description": "ByView: filmes, séries e animes num app só",
   "author": {
-    "name": "truelockmc",
-    "email": "anonyson@proton.me"
+    "name": "barneybots",
+    "email": "273219477+barneybots@users.noreply.github.com"
   },
   "license": "GPL-3.0",
   "main": "index.js",
@@ -22,13 +22,11 @@
     "dist:mac": "cross-env ELECTRON_DIST=1 vite build && electron-builder --mac --universal --publish never"
   },
   "dependencies": {
-    "approve": "^0.0.12",
     "hls.js": "1.5.17",
     "i18next": "^25.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-i18next": "^15.0.0",
-    "scripts": "^0.1.0"
+    "react-i18next": "^15.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",
@@ -39,8 +37,8 @@
     "vite": "^7.3.1"
   },
   "build": {
-    "appId": "com.truelockmc.streambert",
-    "productName": "Streambert",
+    "appId": "com.barneybots.byview",
+    "productName": "ByView",
     "asar": true,
     "compression": "normal",
     "directories": {
@@ -67,6 +65,7 @@
       "index.js",
       "preload.js",
       "package.json",
+      "brand.json",
       "!**/*.map",
       "!**/*.md",
       "!**/*.ts",
@@ -95,7 +94,7 @@
       "createStartMenuShortcut": true,
       "selectPerMachineByDefault": false,
       "license": "LICENSE",
-      "uninstallDisplayName": "Uninstall Streambert",
+      "uninstallDisplayName": "ByView",
       "installerSidebar": "public/installer-sidebar.bmp"
     },
     "win": {
@@ -161,11 +160,11 @@
       "icon": "public/sized",
       "desktop": {
         "entry": {
-          "Name": "Streambert",
-          "Comment": "Streambert Desktop App",
+          "Name": "ByView",
+          "Comment": "Filmes, séries e animes",
           "Categories": "AudioVideo;Video;Player;Multimedia;Internet;",
-          "Icon": "streambert",
-          "StartupWMClass": "Streambert"
+          "Icon": "byview",
+          "StartupWMClass": "ByView"
         }
       }
     },
@@ -180,6 +179,7 @@
     },
     "electronLanguages": [
       "en-US",
+      "pt-BR",
       "de"
     ],
     "asarUnpack": [
@@ -187,8 +187,7 @@
     ]
   },
   "allowScripts": {
-    "electron@40.10.6": true,
-    "electron-winstaller@5.4.0": true,
-    "esbuild@0.28.1": true
-  }
+    "esbuild@0.28.2": true
+  },
+  "homepage": "https://github.com/barneybots/ByView"
 }

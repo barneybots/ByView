@@ -1,5 +1,8 @@
 // Keyboard Shortcuts reference modal
 import { useTranslation, Trans } from "react-i18next";
+import brand from "../../brand.json";
+
+const REPO_URL = `https://github.com/${brand.repo}`;
 
 export default function KeyboardShortcutsModal({ onClose }) {
   const { t } = useTranslation();
@@ -246,12 +249,10 @@ export default function KeyboardShortcutsModal({ onClose }) {
             </div>
           </div>
           <a
-            href="https://github.com/truelockmc/streambert"
+            href={REPO_URL}
             onClick={(e) => {
               e.preventDefault();
-              window.electron?.openExternal(
-                "https://github.com/truelockmc/streambert",
-              );
+              window.electron?.openExternal(REPO_URL);
             }}
             style={{
               display: "inline-flex",
@@ -279,6 +280,31 @@ export default function KeyboardShortcutsModal({ onClose }) {
         <div
           style={{
             marginTop: 12,
+            fontSize: 12,
+            color: "var(--text3)",
+            textAlign: "center",
+          }}
+        >
+          {t("shortcuts.basedOn", {
+            app: brand.name,
+            upstream: brand.upstream.name,
+            author: brand.upstream.author,
+          })}{" "}
+          <a
+            href={brand.upstream.url}
+            onClick={(e) => {
+              e.preventDefault();
+              window.electron?.openExternal(brand.upstream.url);
+            }}
+            style={{ color: "var(--red2)", cursor: "pointer" }}
+          >
+            {brand.upstream.url.replace("https://", "")}
+          </a>
+        </div>
+
+        <div
+          style={{
+            marginTop: 8,
             fontSize: 12,
             color: "var(--text3)",
             textAlign: "center",

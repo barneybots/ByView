@@ -33,6 +33,8 @@ import {
   saveHomeViewMode,
 } from "../utils/homeLayout";
 import { collectBackupData, restoreBackupData } from "../utils/backup";
+import { DISCORD_RPC_AVAILABLE } from "../utils/discordPresence";
+import brand from "../../brand.json";
 import { formatBytes } from "../utils/storage";
 
 // ── Custom Select ─────────────────────────────────────────────────────────────
@@ -1188,7 +1190,7 @@ function BackupRestoreSection({ onRestored }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `streambert-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `byview-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -2213,7 +2215,7 @@ function SubtitleSettingsSection() {
                 }}
                 onClick={() =>
                   window.electron?.openExternal(
-                    "https://codeberg.org/truelockmc/streambert/src/branch/main/wyzie-tutorial.md",
+                    `https://github.com/${brand.repo}/blob/main/wyzie-tutorial.md`,
                   )
                 }
               >
@@ -2552,6 +2554,23 @@ function DiscordRpcSection() {
         {t("settings.discord.description")}
       </div>
 
+      {!DISCORD_RPC_AVAILABLE && (
+        <div
+          style={{
+            fontSize: 13,
+            color: "var(--text2)",
+            background: "var(--red-dim)",
+            border: "1px solid color-mix(in srgb, var(--red) 40%, transparent)",
+            borderRadius: 10,
+            padding: "10px 14px",
+            marginBottom: 16,
+            lineHeight: 1.5,
+          }}
+        >
+          {t("settings.discord.notConfigured", { app: brand.name })}
+        </div>
+      )}
+
       <div
         style={{
           background: "var(--surface)",
@@ -2566,27 +2585,28 @@ function DiscordRpcSection() {
           description={t("settings.discord.enableDesc")}
           value={enabled}
           onChange={setEnabledState}
+          disabled={!DISCORD_RPC_AVAILABLE}
         />
         <ToggleRow
           label={t("settings.discord.coverLabel")}
           description={t("settings.discord.coverDesc")}
           value={showCover}
           onChange={setShowCover}
-          disabled={!enabled}
+          disabled={!enabled || !DISCORD_RPC_AVAILABLE}
         />
         <ToggleRow
           label={t("settings.discord.timeLabel")}
           description={t("settings.discord.timeDesc")}
           value={showTimestamp}
           onChange={setShowTimestamp}
-          disabled={!enabled}
+          disabled={!enabled || !DISCORD_RPC_AVAILABLE}
         />
         <ToggleRow
           label={t("settings.discord.buttonLabel")}
           description={t("settings.discord.buttonDesc")}
           value={showButton}
           onChange={setShowButton}
-          disabled={!enabled}
+          disabled={!enabled || !DISCORD_RPC_AVAILABLE}
         />
       </div>
 

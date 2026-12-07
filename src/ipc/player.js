@@ -11,33 +11,21 @@ const os = require("os");
 let _updateAbortController = null;
 
 // ── Trusted release sources for the auto-updater ──────────────────────────────
-// Same validation logic applies to every entry below, adding a new source
-// means adding a row here, not a new code path.
-//
-// IMPORTANT: GitHub and Codeberg use completely different asset URL structures:
-//   GitHub:   https://github.com/<owner>/<repo>/releases/download/<tag>/<file>
-//   Codeberg: https://codeberg.org/attachments/<uuid>
-//             (Gitea stores release attachments under /attachments/, not under the repo path)
+// ByView only ships releases on GitHub, from the repo named in brand.json.
+//   GitHub: https://github.com/<owner>/<repo>/releases/download/<tag>/<file>
+const BRAND = require("../../brand.json");
 const TRUSTED_UPDATE_SOURCES = [
   {
     id: "github",
     origin: "https://github.com",
     // Must match the full repo path so an attacker can't use
     // a different repo on github.com to serve a malicious binary.
-    pathPrefix: "/truelockmc/streambert/releases/download/",
+    pathPrefix: `/${BRAND.repo}/releases/download/`,
     redirectHosts: [
       "github.com",
       "objects.githubusercontent.com",
       "release-assets.githubusercontent.com",
     ],
-  },
-  {
-    id: "codeberg",
-    origin: "https://codeberg.org",
-    // Codeberg (Gitea) release assets are served from /attachments/<uuid>.
-    // The UUID is random and unguessable.
-    pathPrefix: "/attachments/",
-    redirectHosts: ["codeberg.org"],
   },
 ];
 
@@ -251,7 +239,7 @@ function register(getMainWindow, { writeSecretMigration }) {
     };
     // Launch and wait for a short time.
     // The player's output goes to a log FILE (not a pipe) so it is fully
-    // independent of this app: quitting Streambert will not close the player
+    // independent of this app: quitting ByView will not close the player
     const tryLaunch = (bin, args) => {
       const resolved = resolveBin(bin);
       if (!resolved) return Promise.resolve(null);
@@ -583,7 +571,7 @@ function register(getMainWindow, { writeSecretMigration }) {
             reqUrl,
             {
               headers: {
-                "User-Agent": "Streambert-AutoUpdater",
+                "User-Agent": "ByView-AutoUpdater",
                 Accept: "application/octet-stream",
               },
             },
@@ -804,7 +792,7 @@ function register(getMainWindow, { writeSecretMigration }) {
     https
       .get(
         url,
-        { headers: { "User-Agent": "Streambert-ReleaseNotes" } },
+        { headers: { "User-Agent": "ByView-ReleaseNotes" } },
         (res) => {
           if (
             res.statusCode >= 300 &&

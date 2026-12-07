@@ -59,7 +59,7 @@
       "a18": "18 — Adults only (NC-17 / FSK 18)"
     },
     "reset": {
-      "title": "RESET STREAMBERT?",
+      "title": "RESET BYVIEW?",
       "description": "This will permanently delete all your settings, watch history, saved titles, progress data, and cached data. Your downloaded video files will <hl>not</hl> be deleted.",
       "confirm": "Yes, Reset Everything"
     },
@@ -122,7 +122,7 @@
     },
     "page": {
       "title": "SETTINGS",
-      "subtitle": "App configuration for Streambert"
+      "subtitle": "App configuration for ByView"
     },
     "nav": {
       "updates": "Updates & API",
@@ -270,7 +270,7 @@
     },
     "downloads": {
       "folderTitle": "Download Folder",
-      "folderDesc": "Downloaded videos will be saved here. Make sure the folder exists and Streambert has write access to it.",
+      "folderDesc": "Downloaded videos will be saved here. Make sure the folder exists and ByView has write access to it.",
       "browse": "Browse …",
       "noFolder": "⚠ No download folder set - videos cannot be downloaded until you set one."
     },
@@ -288,15 +288,16 @@
       "enableLabel": "Enable Discord Rich Presence",
       "enableDesc": "Connects to your local Discord client and updates your status automatically.",
       "coverLabel": "Show cover art",
-      "coverDesc": "Uses the movie/show poster as the large image. When off, only the Streambert icon is shown.",
+      "coverDesc": "Uses the movie/show poster as the large image. When off, only the ByView icon is shown.",
       "timeLabel": "Show elapsed time",
       "timeDesc": "Displays how long you've been on the current title's page.",
       "buttonLabel": "Show GitHub button",
-      "buttonDesc": "Adds a button linking to the Streambert GitHub repository."
+      "buttonDesc": "Adds a button linking to the ByView GitHub repository.",
+      "notConfigured": "Discord status is off in this build: {{app}} doesn't have its own Discord application yet."
     },
     "storage": {
       "installTitle": "Install Location",
-      "installDesc": "Opens the folder where Streambert is installed.",
+      "installDesc": "Opens the folder where ByView is installed.",
       "openFolder": "Open Folder",
       "clearCacheTitle": "Clear Cache",
       "clearCacheDesc": "Removes temporary browser cache, shader cache, and service worker data from all internal sessions (main, video player, trailer). Does not affect your personal data or settings.",
@@ -310,10 +311,10 @@
       "progressConfirmDesc": "This will permanently delete all watch history, continue-watching progress, and watched/completed markings for all movies and series.",
       "progressConfirmBtn": "Yes, Clear Everything",
       "deleteTitle": "Delete All Downloads",
-      "deleteDesc": "Permanently deletes all video files that were downloaded through Streambert and removes them from the download list. Only files downloaded through the app will be deleted, nothing else in your folder is touched.",
+      "deleteDesc": "Permanently deletes all video files that were downloaded through ByView and removes them from the download list. Only files downloaded through the app will be deleted, nothing else in your folder is touched.",
       "deleteAll": "Delete All",
       "deleteConfirmTitle": "DELETE ALL DOWNLOADS?",
-      "deleteConfirmDesc": "This will permanently delete all video files downloaded through Streambert and remove them from the download list.",
+      "deleteConfirmDesc": "This will permanently delete all video files downloaded through ByView and remove them from the download list.",
       "deleteConfirmBtn": "Yes, Delete All",
       "allRemoved": "✓ All downloads removed",
       "removedFiles_one": "✓ Removed {{count}} file",
@@ -321,7 +322,7 @@
       "couldNotDelete": "({{errors}} could not be deleted)",
       "resetApp": "Reset App",
       "irreversible": "Irreversible",
-      "resetDesc": "Completely resets Streambert to factory defaults, clears all settings, API Token, saved library, watch history/progress, and all cached data. Your downloaded video files will not be touched."
+      "resetDesc": "Completely resets ByView to factory defaults, clears all settings, API Token, saved library, watch history/progress, and all cached data. Your downloaded video files will not be touched."
     },
     "appearance": {
       "title": "Appearance",
@@ -400,7 +401,7 @@
     },
     "startPage": {
       "title": "Start Page",
-      "description": "Choose which page opens when you launch Streambert.",
+      "description": "Choose which page opens when you launch ByView.",
       "home": "🏠  Home",
       "history": "🕐  Library / History",
       "downloads": "⬇  Downloads"
@@ -507,7 +508,7 @@
       "retry": "Retry"
     },
     "updateBanner": {
-      "available": "Streambert v{{version}} is available!",
+      "available": "ByView v{{version}} is available!",
       "install": "Install Update"
     },
     "episodeCheck": {
@@ -838,7 +839,8 @@
     "inPlayer": "In player: play-pause, seek, volume, skip ±15s",
     "needHelp": "Need help or found a bug?",
     "openIssue": "Open an issue or browse the README on GitHub",
-    "pressToClose": "Press <kbd>?</kbd> or <kbd>Esc</kbd> to close"
+    "pressToClose": "Press <kbd>?</kbd> or <kbd>Esc</kbd> to close",
+    "basedOn": "{{app}} is free software (GPL-3.0) based on {{upstream}} by {{author}}:"
   },
   "subtitleModal": {
     "searchFailed": "Search failed",

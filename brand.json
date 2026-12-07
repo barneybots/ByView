@@ -1,0 +1,10 @@
+{
+  "name": "ByView",
+  "repo": "barneybots/ByView",
+  "discordClientId": "",
+  "upstream": {
+    "name": "Streambert",
+    "author": "truelockmc",
+    "url": "https://github.com/truelockmc/streambert"
+  }
+}
