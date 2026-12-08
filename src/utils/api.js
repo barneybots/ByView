@@ -120,6 +120,7 @@ export const tmdbFetch = async (path, apiKey) => {
 // https://peachify.top/
 // https://vidfast.vc
 // https://vidlove.cc/#embed
+// https://vidlink.pro
 // https://rentry.co/aetherdomains
 // https://vidrift.net/docs
 // https://vidnest.fun
@@ -187,6 +188,22 @@ export const PLAYER_SOURCES = [
     movieUrl: (id) => `https://player.vidlove.cc/embed/movie/${id}`,
     tvUrl: (id, season, ep) =>
       `https://player.vidlove.cc/embed/tv/${id}/${season}/${ep}`,
+  },
+  {
+    id: "vidlink",
+    label: "VidLink",
+    tag: null,
+    note: "Anime ✓", // anime route exists by MAL id (not plumbed yet) -> TMDB tv route used for now
+    supportsProgress: true,
+    progressViaFrames: true, // player may sit in a nested provider iframe -> main-process frame query
+    colorParam: "primaryColor", // hex without # → e.g. "e50914"
+    langParam: null, // no subtitle-lang param documented (external VTT via sub_file exists)
+    params: {
+      autoplay: "true",
+    },
+    movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
+    tvUrl: (id, season, ep) =>
+      `https://vidlink.pro/tv/${id}/${season}/${ep}`,
   },
   {
     id: "aether",
