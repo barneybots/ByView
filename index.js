@@ -40,6 +40,7 @@ const _bench = (label) =>
 // -- Sub-modules ---------------------------------------------------------------
 const blockStats = require("./src/ipc/blockStats");
 const siteTweaks = require("./src/ipc/siteTweaks");
+const pipRedirect = require("./src/ipc/pipRedirect");
 const storageIpc = require("./src/ipc/storage");
 const downloadsIpc = require("./src/ipc/downloads");
 const subtitlesIpc = require("./src/ipc/subtitles");
@@ -563,6 +564,12 @@ function createWindow() {
         wc.once("destroyed", () => playerWcIds.delete(wc.id));
         // Per-site CSS (e.g. show only the player on KinoHub)
         siteTweaks.attach(wc);
+        // ByView: the site's PiP button opens the pop-out (keeps subtitles)
+        pipRedirect.attach(wc, {
+          openPopout: openPipWindow,
+          getPopout: getPipWindow,
+          getMainWindow,
+        });
       }
     } catch {}
 
@@ -687,7 +694,7 @@ let pipWindow = null;
 let pipUaCustom = false;
 const getPipWindow = () => pipWindow;
 
-ipcMain.handle("open-pip-window", (_, { url, title, userAgent }) => {
+const openPipWindow = ({ url, title, userAgent }) => {
   if (!url || url === "about:blank") return { ok: false, reason: "no-url" };
 
   // Guarantee tracker/ad blocking is active in persist:player before any load
@@ -770,7 +777,9 @@ ipcMain.handle("open-pip-window", (_, { url, title, userAgent }) => {
 
   notifyMain("pip-window-opened");
   return { ok: true };
-});
+};
+
+ipcMain.handle("open-pip-window", (_, args) => openPipWindow(args));
 
 ipcMain.handle("close-pip-window", () => {
   if (pipWindow && !pipWindow.isDestroyed()) pipWindow.close();
